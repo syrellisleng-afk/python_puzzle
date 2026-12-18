@@ -1,1428 +1,1272 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PyPuzzle v3</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Kanit:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js"></script>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#07090f;--surface:#0e1118;--surface2:#141824;--border:#1e2538;--border2:#2a3252;
-  --accent:#3d7fff;--ag:rgba(61,127,255,.22);--accent2:#00e5b0;--a2g:rgba(0,229,176,.18);
-  --warn:#ffb800;--danger:#ff4560;--success:#00e5b0;--text:#dde4ff;--muted:#5a6494;--muted2:#3a4060;
-  --code-bg:#060810;--fm:'JetBrains Mono',monospace;--fu:'Kanit',sans-serif;
-}
-body{font-family:var(--fu);background:var(--bg);color:var(--text);min-height:100vh;
-  background-image:radial-gradient(ellipse at 15% 15%,rgba(61,127,255,.07) 0%,transparent 55%),radial-gradient(ellipse at 85% 85%,rgba(0,229,176,.05) 0%,transparent 55%);}
-header{background:rgba(14,17,24,.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}
-.logo{font-family:var(--fm);font-size:17px;font-weight:700;letter-spacing:-1px}
-.logo .py{color:var(--accent)}.logo .puz{color:var(--accent2)}
-.badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:99px;text-transform:uppercase;letter-spacing:.8px;font-family:var(--fm)}
-.badge.t{background:rgba(255,184,0,.1);color:var(--warn);border:1px solid rgba(255,184,0,.25)}
-.badge.s{background:rgba(0,229,176,.1);color:var(--accent2);border:1px solid rgba(0,229,176,.25)}
-.badge.r{background:rgba(255,69,96,.1);color:var(--danger);border:1px solid rgba(255,69,96,.25)}
-.hs{flex:1}
-.py-status{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);font-family:var(--fm)}
-.pydot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0}
-.pydot.ok{background:var(--success);box-shadow:0 0 7px var(--accent2)}
-.pydot.loading{background:var(--warn);animation:pulse 1.2s infinite}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
-.app{max-width:1180px;margin:0 auto;padding:22px 16px}
-#tp,#sp,#rp{display:none}#tp{display:block}
-.tabnav{display:flex;gap:4px;margin-bottom:18px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:5px}
-.tabitem{flex:1;padding:9px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;text-align:center;transition:.15s;color:var(--muted);border:1px solid transparent}
-.tabitem:hover{color:var(--text);background:var(--surface2)}
-.tabitem.active{background:var(--surface2);border-color:var(--border2);color:var(--text)}
-.tabitem.active.t{color:var(--warn);border-color:rgba(255,184,0,.3)}
-.tabitem.active.s{color:var(--accent2);border-color:rgba(0,229,176,.3)}
-.tabitem.active.r{color:var(--danger);border-color:rgba(255,69,96,.3)}
-.stitle{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:11px;font-family:var(--fm)}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:14px}
-.ctitle{font-size:13px;font-weight:700;margin-bottom:12px;color:var(--text)}
-input[type=text],textarea{width:100%;background:var(--code-bg);border:1px solid var(--border2);border-radius:8px;color:var(--text);padding:9px 12px;font-size:13px;font-family:var(--fu);outline:none;transition:.15s}
-input[type=text]:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--ag)}
-textarea{resize:vertical;min-height:48px}
-/* teacher blocks */
-.blist{display:flex;flex-direction:column;gap:7px;margin-bottom:11px}
-.bitem{background:var(--code-bg);border:1px solid var(--border2);border-radius:10px;padding:10px 11px;display:grid;grid-template-columns:26px 1fr 200px 28px;gap:8px;align-items:start}
-.bnum{font-size:10px;color:var(--muted);font-family:var(--fm);padding-top:7px;text-align:center}
-.bitem textarea{background:transparent;border:none;outline:none;padding:0;min-height:34px;font-family:var(--fm);font-size:12.5px;box-shadow:none;color:var(--text)}
-.nick-inp{background:rgba(61,127,255,.06)!important;border:1px solid rgba(61,127,255,.2)!important;border-radius:7px;font-size:12px;color:#9eb0ff;padding:7px 10px!important;font-family:var(--fu)!important;font-weight:600;min-height:unset!important}
-.nick-inp::placeholder{color:rgba(158,176,255,.3)}
-.nick-inp:focus{border-color:var(--accent)!important;box-shadow:0 0 0 2px var(--ag)!important}
-.dbtn{background:transparent;border:none;color:var(--muted2);cursor:pointer;font-size:14px;padding:4px;border-radius:5px;transition:.15s;margin-top:4px}
-.dbtn:hover{background:rgba(255,69,96,.15);color:var(--danger)}
-.abtn{background:rgba(61,127,255,.06);border:1px dashed rgba(61,127,255,.35);color:var(--accent);padding:9px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:700;width:100%;text-align:center;transition:.15s;font-family:var(--fu)}
-.abtn:hover{background:rgba(61,127,255,.12);border-style:solid}
-.genbtn{width:100%;background:var(--accent);border:none;color:#fff;padding:12px;border-radius:11px;cursor:pointer;font-size:14px;font-weight:700;transition:.15s;font-family:var(--fu);box-shadow:0 4px 20px rgba(61,127,255,.35)}
-.genbtn:hover{background:#5590ff;box-shadow:0 4px 28px rgba(61,127,255,.5)}
-.hint-box{background:rgba(255,184,0,.06);border:1px solid rgba(255,184,0,.2);border-radius:9px;padding:9px 13px;font-size:12px;color:var(--warn);margin-top:9px;line-height:1.6}
-.export-ok{background:rgba(0,229,176,.07);border:1px solid rgba(0,229,176,.25);border-radius:11px;padding:12px 16px;font-size:13px;color:var(--success);margin-top:10px;display:none;font-weight:700}
-/* ── multi-puzzle teacher ── */
-.puzzle-list-wrap{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
-.puzzle-entry{background:var(--code-bg);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:10px}
-.puzzle-entry .pe-num{font-size:10px;color:var(--muted);font-family:var(--fm);min-width:22px}
-.puzzle-entry .pe-title{font-size:13px;font-weight:700;color:var(--text);flex:1}
-.puzzle-entry .pe-meta{font-size:11px;color:var(--muted);font-family:var(--fm)}
-.pe-delbtn{background:transparent;border:none;color:var(--muted2);cursor:pointer;font-size:13px;padding:3px 7px;border-radius:5px;transition:.15s}
-.pe-delbtn:hover{color:var(--danger)}
-/* student */
-.name-row{display:flex;gap:8px;align-items:center;margin-bottom:14px}
-.name-row label{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;font-family:var(--fm)}
-.qbox{background:linear-gradient(135deg,rgba(61,127,255,.08),rgba(0,229,176,.04));border:1px solid var(--border2);border-radius:14px;padding:16px 20px;margin-bottom:16px}
-.qtitle{font-size:16px;font-weight:700;color:var(--warn);margin-bottom:6px}
-.qdesc{font-size:13px;color:var(--text);line-height:1.65;opacity:.85}
-.qnav{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
-.qnav-btn{background:var(--surface2);border:1px solid var(--border2);color:var(--muted);padding:6px 13px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;transition:.15s;font-family:var(--fu)}
-.qnav-btn:hover{border-color:var(--accent);color:var(--accent)}
-.qnav-btn.active-q{background:rgba(61,127,255,.12);border-color:var(--accent);color:var(--accent)}
-.qnav-btn.done-q{background:rgba(0,229,176,.08);border-color:rgba(0,229,176,.35);color:var(--accent2)}
-.qnav-btn.wrong-q{background:rgba(255,69,96,.08);border-color:rgba(255,69,96,.3);color:var(--danger)}
-.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
-@media(max-width:680px){.sgrid{grid-template-columns:1fr}}
-.zone-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-family:var(--fm);display:flex;align-items:center;gap:7px}
-.zdot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
-.zdot.src{background:var(--warn)}.zdot.ans{background:var(--accent)}
-.dzone{min-height:190px;background:var(--surface);border:2px dashed var(--border2);border-radius:13px;padding:8px;transition:.2s}
-.dzone.over{border-color:var(--accent);background:rgba(61,127,255,.07);border-style:solid}
-.dzone.ans-z{border-color:rgba(0,229,176,.2)}
-.cblock{background:var(--code-bg);border:1px solid var(--border2);border-radius:10px;padding:9px 10px;margin-bottom:6px;cursor:grab;user-select:none;transition:.15s;display:flex;align-items:stretch;gap:8px}
-.cblock:active{cursor:grabbing}.cblock.dragging{opacity:.22;border-style:dashed;transform:scale(.97)}.cblock:hover{border-color:var(--accent);background:rgba(61,127,255,.04)}
-.grip{color:var(--muted2);font-size:10px;flex-shrink:0;display:flex;align-items:center;padding-right:3px;letter-spacing:-1px}
-.blk-disp{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.blk-nick{font-size:11px;font-weight:700;color:#9eb0ff;background:rgba(61,127,255,.12);border-radius:5px;padding:2px 8px;display:inline-block;width:fit-content}
-.blk-code{font-family:var(--fm);font-size:12px;white-space:pre;overflow-x:auto;color:#c8d4f8;line-height:1.55}
-.show-tog{font-size:10px;color:rgba(61,127,255,.5);cursor:pointer;margin-top:1px;font-family:var(--fm)}
-.show-tog:hover{color:var(--accent)}
-.ictl{display:flex;align-items:center;gap:3px;flex-shrink:0;align-self:center}
-.ibtn{background:var(--surface2);border:1px solid var(--border2);color:var(--muted);width:20px;height:20px;border-radius:5px;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;transition:.1s;font-family:var(--fm)}
-.ibtn:hover{border-color:var(--accent);color:var(--accent)}
-.ilvl{font-size:10px;color:var(--muted);min-width:12px;text-align:center;font-family:var(--fm)}
-.arow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.runbtn{background:var(--accent);border:none;color:#fff;padding:10px 20px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:700;transition:.15s;display:flex;align-items:center;gap:7px;font-family:var(--fu);box-shadow:0 3px 14px rgba(61,127,255,.35)}
-.runbtn:hover{background:#5590ff}.runbtn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
-.chkbtn{background:var(--accent2);border:none;color:#07090f;padding:10px 20px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:700;transition:.15s;font-family:var(--fu);box-shadow:0 3px 14px rgba(0,229,176,.22)}
-.chkbtn:hover{opacity:.85}
-.rstbtn{background:var(--surface2);border:1px solid var(--border2);color:var(--muted);padding:10px 16px;border-radius:10px;cursor:pointer;font-size:13px;transition:.15s;font-family:var(--fu);font-weight:600}
-.rstbtn:hover{border-color:var(--danger);color:var(--danger)}
-.expbtn{background:rgba(255,184,0,.1);border:1px solid rgba(255,184,0,.3);color:var(--warn);padding:10px 16px;border-radius:10px;cursor:pointer;font-size:13px;transition:.15s;font-family:var(--fu);font-weight:700;margin-left:auto}
-.expbtn:hover{background:rgba(255,184,0,.2);border-color:var(--warn)}
-.rbox{border-radius:11px;padding:12px 16px;margin-top:4px;font-size:14px;font-weight:700;display:none}
-.rbox.ok{background:rgba(0,229,176,.09);border:1px solid rgba(0,229,176,.3);color:var(--success);display:block}
-.rbox.ng{background:rgba(255,69,96,.08);border:1px solid rgba(255,69,96,.25);color:var(--danger);display:block}
-.twrap{margin-top:16px}
-.term-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.ttitle{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;display:flex;align-items:center;gap:8px;font-family:var(--fm)}
-.tdots{display:flex;gap:5px;align-items:center}.tdd{width:9px;height:9px;border-radius:50%}
-.tdd1{background:#ff5f57}.tdd2{background:#febc2e}.tdd3{background:#28c840}
-.clrbtn{font-size:11px;color:var(--muted);background:none;border:none;cursor:pointer;padding:3px 8px;border-radius:5px;transition:.1s;font-family:var(--fm)}
-.clrbtn:hover{color:var(--danger)}
-.terminal{background:#04060e;border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-family:var(--fm);font-size:12.5px;min-height:110px;max-height:280px;overflow-y:auto;line-height:1.7}
-.lo{white-space:pre-wrap;word-break:break-all;color:#d0dbff}
-.le{color:var(--danger);white-space:pre-wrap;word-break:break-all}
-.li{color:var(--muted);font-style:italic}
-.lp{color:var(--accent2);white-space:pre-wrap}
-/* review */
-.drop-zone{border:2px dashed var(--border2);border-radius:14px;padding:30px;text-align:center;cursor:pointer;transition:.2s;margin-bottom:14px}
-.drop-zone:hover,.drop-zone.dzon{border-color:var(--accent);background:rgba(61,127,255,.05)}
-.dz-icon{font-size:34px;margin-bottom:8px}
-.dz-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px}
-.dz-sub{font-size:12px;color:var(--muted)}
-.import-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
-.import-item{background:var(--code-bg);border:1px solid var(--border2);border-radius:9px;padding:9px 13px;display:flex;align-items:center;gap:10px}
-.iname{font-size:13px;font-weight:700;color:var(--text);flex:1}
-.imeta{font-size:11px;color:var(--muted);font-family:var(--fm)}
-.imp-rm{background:transparent;border:none;color:var(--muted2);cursor:pointer;font-size:13px;padding:2px 6px;border-radius:5px;transition:.15s}
-.imp-rm:hover{color:var(--danger)}
-.clear-btn{background:rgba(255,69,96,.08);border:1px solid rgba(255,69,96,.25);color:var(--danger);padding:8px 16px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;font-family:var(--fu);transition:.15s}
-.clear-btn:hover{background:rgba(255,69,96,.15)}
-.rgrid{display:grid;grid-template-columns:270px 1fr;gap:16px;min-height:420px}
-@media(max-width:820px){.rgrid{grid-template-columns:1fr}}
-.rsidebar{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;overflow-y:auto;max-height:620px}
-.rsidebar-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;font-family:var(--fm)}
-.stu-item{padding:10px 12px;border-radius:9px;cursor:pointer;transition:.15s;margin-bottom:5px;border:1px solid transparent}
-.stu-item:hover{background:var(--surface2);border-color:var(--border2)}
-.stu-item.sel{background:rgba(61,127,255,.1);border-color:rgba(61,127,255,.3)}
-.sname{font-size:13px;font-weight:700;color:var(--text)}
-.smeta{font-size:11px;color:var(--muted);margin-top:2px;font-family:var(--fm)}
-.sbadge{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;font-family:var(--fm);margin-top:4px}
-.sbadge.ok{background:rgba(0,229,176,.1);color:var(--success);border:1px solid rgba(0,229,176,.25)}
-.sbadge.ng{background:rgba(255,69,96,.1);color:var(--danger);border:1px solid rgba(255,69,96,.25)}
-.sbadge.part{background:rgba(255,184,0,.1);color:var(--warn);border:1px solid rgba(255,184,0,.25)}
-.sbadge.none{background:var(--surface2);color:var(--muted);border:1px solid var(--border2)}
-.rmain{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px;overflow-y:auto;max-height:620px}
-.rempty{display:flex;align-items:center;justify-content:center;height:280px;color:var(--muted);font-size:14px;flex-direction:column;gap:8px}
-/* AI review box */
-.ai-box{border-radius:13px;padding:16px;margin-bottom:14px;border:1px solid}
-.ai-box.loading{background:rgba(61,127,255,.05);border-color:rgba(61,127,255,.2)}
-.ai-box.done{background:rgba(0,229,176,.05);border-color:rgba(0,229,176,.2)}
-.ai-box.err{background:rgba(255,69,96,.05);border-color:rgba(255,69,96,.2)}
-.ai-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;font-family:var(--fm);display:flex;align-items:center;gap:8px}
-.ai-score{font-size:28px;font-weight:800;color:var(--accent2);margin-bottom:6px}
-.ai-comment{font-size:13px;line-height:1.7;color:var(--text);white-space:pre-wrap}
-.ai-thinking{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
-.ai-spinner{width:14px;height:14px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0}
-@keyframes spin{to{transform:rotate(360deg)}}
-.review-order{background:var(--code-bg);border:1px solid var(--border2);border-radius:10px;padding:14px;margin-bottom:14px}
-.ro-title{font-size:11px;color:var(--muted);font-family:var(--fm);margin-bottom:8px}
-.order-blocks{display:flex;flex-direction:column;gap:5px}
-.order-blk{padding:7px 11px;border-radius:7px;font-size:12px;font-family:var(--fm);display:flex;align-items:center;gap:10px}
-.order-blk.correct{background:rgba(0,229,176,.07);border:1px solid rgba(0,229,176,.2)}
-.order-blk.wrong{background:rgba(255,69,96,.07);border:1px solid rgba(255,69,96,.2)}
-.order-num{font-size:10px;color:var(--muted);min-width:22px}
-.order-code{color:var(--text);flex:1;white-space:pre;overflow-x:auto}
-.order-mark{font-size:12px;margin-left:auto}
-.rterm{background:#04060e;border:1px solid var(--border);border-radius:11px;padding:12px 14px;font-family:var(--fm);font-size:12px;min-height:70px;max-height:200px;overflow-y:auto;line-height:1.65;color:#c8d4f8;white-space:pre-wrap}
-/* puzzle tabs for review */
-.ptab-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
-.ptab{background:var(--surface2);border:1px solid var(--border2);color:var(--muted);padding:5px 12px;border-radius:7px;cursor:pointer;font-size:12px;font-weight:700;transition:.15s;font-family:var(--fu)}
-.ptab:hover{border-color:var(--accent);color:var(--accent)}
-.ptab.ap{background:rgba(61,127,255,.12);border-color:var(--accent);color:var(--accent)}
-/* input modal */
-.iover{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
-.imodal{background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:24px;width:380px;max-width:92vw;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-.imodal h3{font-size:14px;font-weight:700;margin-bottom:6px}
-.imodal p{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.5}
-.imodal input{margin-bottom:14px}
-.mbtns{display:flex;gap:9px;justify-content:flex-end}
-.mok{background:var(--accent);border:none;color:#fff;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700;font-family:var(--fu)}
-.mcx{background:var(--surface2);border:1px solid var(--border2);color:var(--muted);padding:8px 15px;border-radius:8px;cursor:pointer;font-size:13px;font-family:var(--fu)}
-::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
-</style>
-</head>
-<body>
-<header>
-  <div class="logo"><span class="py">Py</span><span class="puz">Puzzle</span><span style="color:var(--muted);font-size:12px;margin-left:4px">v3</span></div>
-  <span class="badge t" id="badge">โหมดครู</span>
-  <div class="hs"></div>
-  <div class="py-status">
-    <span class="pydot loading" id="pydot"></span>
-    <span id="pytext">กำลังโหลด Python…</span>
-  </div>
-</header>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Love Me — Blooming Rose</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Great+Vibes&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
 
-<div class="app">
-<div class="tabnav">
-  <div class="tabitem active t" id="tab-t" onclick="switchTab('teacher')">⚙️ ออกข้อสอบ</div>
-  <div class="tabitem s" id="tab-s" onclick="switchTab('student')">🎮 ทำข้อสอบ</div>
-  <div class="tabitem r" id="tab-r" onclick="switchTab('review')">🤖 ตรวจงาน AI</div>
-</div>
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #040103;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+    }
 
-<!-- ══ TEACHER ══ -->
-<div id="tp">
-  <div class="stitle">⚙️ ออกข้อสอบ — สร้างได้หลายข้อ</div>
+    /* 9:16 Vertical Stage */
+    .stage {
+      position: relative;
+      width: min(100vw, calc(100dvh * 9 / 16));
+      height: min(100dvh, calc(100vw * 16 / 9));
+      aspect-ratio: 9 / 16;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #1a040c 0%, #0d0206 48%, #040103 100%);
+      box-shadow:
+        0 0 80px rgba(190, 22, 68, 0.14),
+        0 0 0 1px rgba(255, 160, 185, 0.08);
+      touch-action: none;
+    }
 
-  <!-- Puzzle list -->
-  <div class="card">
-    <div class="ctitle">📚 รายการโจทย์ทั้งหมด
-      <span style="font-size:11px;font-weight:400;color:var(--muted);margin-left:6px">— นักเรียนจะได้รับทุกข้อในไฟล์เดียวกัน และลำดับข้อจะสลับอัตโนมัติ</span>
-    </div>
-    <div class="puzzle-list-wrap" id="puzzle-list-wrap">
-      <div style="font-size:12px;color:var(--muted);padding:8px">ยังไม่มีโจทย์ — กดปุ่มด้านล่างเพื่อเพิ่ม</div>
-    </div>
-    <div style="display:flex;gap:8px">
-      <button class="abtn" style="flex:1" onclick="openAddPuzzle()">＋ เพิ่มโจทย์ใหม่</button>
-    </div>
-  </div>
-
-  <button class="genbtn" onclick="generateAll()">🎯 Export HTML แจกนักเรียน (ทุกข้อ)</button>
-  <div class="export-ok" id="exp-ok">✅ Export สำเร็จ! ดาวน์โหลดแล้ว — แจกนักเรียนได้เลย</div>
-
-  <!-- Add/Edit puzzle modal inline -->
-  <div id="edit-panel" style="display:none;margin-top:14px">
-    <div class="card" style="border-color:rgba(61,127,255,.3)">
-      <div class="ctitle" id="edit-panel-title">➕ เพิ่มโจทย์</div>
-      <input type="text" id="ep-title" placeholder="ชื่อโจทย์ เช่น ข้อ 1: รับค่า input" style="margin-bottom:9px">
-      <textarea id="ep-desc" placeholder="คำอธิบาย (ถ้ามี)…" rows="2" style="margin-bottom:12px"></textarea>
-
-      <div style="display:grid;grid-template-columns:26px 1fr 200px 28px;gap:8px;padding:0 0 8px;font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.5px;font-family:var(--fm)">
-        <span></span><span>โค้ด Python</span><span>ชื่อเล่น (ซ่อนจากนักเรียน)</span><span></span>
-      </div>
-      <div class="blist" id="ep-blist"></div>
-      <button class="abtn" onclick="epAddBlock()" style="margin-bottom:14px">＋ เพิ่มบล็อก</button>
-
-      <div style="padding-top:12px;border-top:1px solid var(--border)">
-        <div class="stitle" style="margin-bottom:7px">ลำดับคำตอบที่ถูกต้อง</div>
-        <input type="text" id="ep-order" placeholder="เช่น 1,2,3,4">
-        <div class="hint-box">💡 ระบุหมายเลขบล็อกคั่นด้วย comma — ตรงกับหมายเลขซ้ายมือของแต่ละบล็อก</div>
-      </div>
-
-      <div style="padding-top:12px;margin-top:10px;border-top:1px solid var(--border)">
-        <div class="stitle" style="margin-bottom:7px">🎯 คะแนนข้อนี้</div>
-        <div style="display:flex;align-items:center;gap:10px">
-          <input type="number" id="ep-score" min="1" max="100" value="10" style="width:90px">
-          <span style="font-size:12px;color:var(--muted)">คะแนน</span>
-        </div>
-        <div class="hint-box" style="margin-top:8px">💡 นักเรียนจะได้คะแนนเต็มข้อนี้เมื่อ <strong>รันโค้ดสำเร็จ</strong> (ไม่ error) — และได้คะแนนพิเศษเพิ่มเมื่อ <strong>เรียงลำดับถูกต้องด้วย</strong></div>
-      </div>
-
-      <div style="display:flex;gap:8px;margin-top:14px">
-        <button class="genbtn" onclick="saveEditPuzzle()" style="flex:1">💾 บันทึกโจทย์</button>
-        <button class="rstbtn" onclick="cancelEdit()" style="padding:10px 18px">ยกเลิก</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ══ STUDENT ══ -->
-<div id="sp">
-  <div class="name-row">
-    <label>👤 ชื่อนักเรียน:</label>
-    <input type="text" id="student-name" placeholder="กรอกชื่อ-นามสกุล" style="max-width:260px">
-  </div>
-
-  <!-- Question navigator -->
-  <div id="qnav-row" class="qnav" style="display:none"></div>
-
-  <div class="qbox">
-    <div class="qtitle" id="qtitle">กรุณาโหลดไฟล์โจทย์จากครูก่อน</div>
-    <div class="qdesc" id="qdesc"></div>
-  </div>
-
-  <div class="sgrid">
-    <div>
-      <div class="zone-label"><span class="zdot src"></span>บล็อกโค้ด (ลากออกไป)</div>
-      <div class="dzone" id="src-zone" ondragover="dOver(event)" ondrop="dDrop(event,'src')" ondragleave="dLeave(event)"></div>
-    </div>
-    <div>
-      <div class="zone-label"><span class="zdot ans"></span>เรียงคำตอบที่นี่</div>
-      <div class="dzone ans-z" id="ans-zone" ondragover="dOver(event)" ondrop="dDrop(event,'ans')" ondragleave="dLeave(event)"></div>
-    </div>
-  </div>
-
-  <div class="arow">
-    <button class="runbtn" id="runbtn" onclick="runCode()" disabled>
-      <span id="run-icon">▶</span><span id="run-lbl">รันโค้ด</span>
-    </button>
-    <button class="chkbtn" onclick="checkAns()">✅ ตรวจคำตอบข้อนี้</button>
-    <button class="rstbtn" onclick="resetQ()">↺ รีเซ็ตข้อนี้</button>
-    <button class="expbtn" onclick="exportWork()">📤 ส่งงานทั้งหมด</button>
-  </div>
-  <div class="rbox" id="rbox"></div>
-
-  <div class="twrap">
-    <div class="term-hdr">
-      <div class="ttitle"><div class="tdots"><div class="tdd tdd1"></div><div class="tdd tdd2"></div><div class="tdd tdd3"></div></div>Terminal</div>
-      <button class="clrbtn" onclick="clearTerm()">ล้าง</button>
-    </div>
-    <div class="terminal" id="term"><div class="li">>>> กำลังโหลด Python…</div></div>
-  </div>
-</div>
-
-<!-- ══ REVIEW ══ -->
-<div id="rp">
-  <div class="stitle">🤖 ตรวจงาน AI — โยนไฟล์แล้วตรวจอัตโนมัติ</div>
-
-  <div class="card">
-    <div class="ctitle">📥 นำเข้าไฟล์งานนักเรียน</div>
-    <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-inp').click()"
-      ondragover="dzOver(event)" ondragleave="dzLeave(event)" ondrop="dzDrop(event)">
-      <div class="dz-icon">📂</div>
-      <div class="dz-title">คลิกหรือลากไฟล์ HTML มาวางตรงนี้</div>
-      <div class="dz-sub">รองรับหลายไฟล์พร้อมกัน — ตรวจอัตโนมัติทันที</div>
-    </div>
-    <input type="file" id="file-inp" accept=".html" multiple style="display:none" onchange="importFiles(event)">
-    <div class="import-list" id="import-list"></div>
-    <div style="display:flex;justify-content:flex-end;gap:8px" id="clear-wrap">
-      <button class="clear-btn" onclick="clearAll()">🗑 ล้างทั้งหมด</button>
-    </div>
-  </div>
-
-  <div class="rgrid">
-    <div class="rsidebar">
-      <div class="rsidebar-title">รายชื่อนักเรียน</div>
-      <div id="stu-list"><div style="font-size:12px;color:var(--muted)">ยังไม่มีข้อมูล</div></div>
-    </div>
-    <div class="rmain" id="rmain">
-      <div class="rempty"><div style="font-size:32px">👈</div><div>เลือกนักเรียนเพื่อดูรายละเอียด</div></div>
-    </div>
-  </div>
-</div>
-</div>
-
-<!-- INPUT MODAL -->
-<div class="iover" id="iover" style="display:none">
-  <div class="imodal">
-    <h3>📥 โปรแกรมต้องการ Input</h3>
-    <p id="iprompt">กรุณาใส่ข้อมูล:</p>
-    <input type="text" id="ifield" onkeydown="if(event.key==='Enter')okInput()">
-    <div class="mbtns">
-      <button class="mcx" onclick="cancelInput()">ยกเลิก</button>
-      <button class="mok" onclick="okInput()">ยืนยัน ↵</button>
-    </div>
-  </div>
-</div>
-
-<script>
-/* ══════════════════════ STATE ══════════════════════ */
-let pyodide = null, inputCb = null;
-let dragEl = null;
-let puzzleBank = [];      // teacher: [{title,desc,blocks,nicks,answerOrder}]
-let editingIdx = null;    // which puzzle being edited (-1 = new)
-let epBlocks = [];        // blocks in edit panel
-
-// student state
-let allPuzzles = [];      // loaded from file (shuffled order)
-let currentQIdx = 0;      // which question shown
-let qStates = [];         // [{answerZone:[...blockEls], srcZone:[...blockEls], checkResult, runOutput, didRun}]
-let lastRunOutput = '';
-
-// review
-let studentAnswers = [];
-let selStuIdx = null;
-
-/* ══════════════════════ PYODIDE ══════════════════════ */
-async function initPy() {
-  try {
-    pyodide = await loadPyodide();
-    // patch stdout/stderr
-    await pyodide.runPythonAsync(`
-import sys, io
-
-class _JSWriter(io.RawIOBase):
-    def __init__(self, kind):
-        self._kind = kind
-    def write(self, b):
-        if isinstance(b, (bytes, bytearray)):
-            text = b.decode('utf-8', errors='replace')
-        else:
-            text = str(b)
-        import js
-        js.termWrite(self._kind, text)
-        return len(b)
-    def readable(self):  return False
-    def writable(self): return True
-    def seekable(self): return False
-
-sys.stdout = io.TextIOWrapper(io.BufferedWriter(_JSWriter('out')), line_buffering=True)
-sys.stderr = io.TextIOWrapper(io.BufferedWriter(_JSWriter('err')), line_buffering=True)
-`);
-    document.getElementById('pydot').className = 'pydot ok';
-    document.getElementById('pytext').textContent = 'Python 3 พร้อม';
-    document.getElementById('runbtn').disabled = false;
-    termLine('i','>>> Python 3 พร้อมแล้ว — เรียงโค้ดแล้วกด ▶ รัน');
-  } catch(e) {
-    document.getElementById('pydot').style.background='var(--danger)';
-    document.getElementById('pytext').textContent='โหลดไม่สำเร็จ';
-    termLine('e','โหลด Python ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต');
-  }
-}
-initPy();
-
-/* ══════════════════════ TERMINAL ══════════════════════ */
-function termLine(t, text) {
-  const el = document.getElementById('term'); if (!el) return;
-  const d = document.createElement('div');
-  d.className = t==='e'?'le': t==='i'?'li': t==='p'?'lp':'lo';
-  d.textContent = text;
-  el.appendChild(d); el.scrollTop = el.scrollHeight;
-  if (t==='o') lastRunOutput += text + '\n';
-  if (t==='e') lastRunOutput += '[ERROR] ' + text + '\n';
-}
-window.termWrite = function(kind, text) {
-  if (!text) return;
-  text.split('\n').forEach((ln, i, a) => {
-    if (i === a.length-1 && ln === '') return;
-    termLine(kind==='err' ? 'e' : 'o', ln);
-  });
-};
-function clearTerm() {
-  const t = document.getElementById('term'); if (t) t.innerHTML = '';
-  lastRunOutput = '';
-}
-
-/* ══════════════════════ INPUT MODAL ══════════════════════ */
-window.jsInput = function(prompt) {
-  return new Promise(resolve => {
-    inputCb = resolve;
-    document.getElementById('iprompt').textContent = prompt || 'กรุณาใส่ข้อมูล:';
-    document.getElementById('ifield').value = '';
-    document.getElementById('iover').style.display = 'flex';
-    setTimeout(() => document.getElementById('ifield').focus(), 40);
-  });
-};
-function okInput() {
-  const v = document.getElementById('ifield').value;
-  document.getElementById('iover').style.display = 'none';
-  termLine('p', '>>> ' + v);
-  if (inputCb) { inputCb(v); inputCb = null; }
-}
-function cancelInput() {
-  document.getElementById('iover').style.display = 'none';
-  if (inputCb) { inputCb(''); inputCb = null; }
-}
-
-/* ══════════════════════ RUN CODE (fixed input) ══════════════════════ */
-async function runCode() {
-  if (!pyodide) { termLine('e','Python ยังโหลดไม่เสร็จ'); return; }
-  const zone = document.getElementById('ans-zone');
-  const cbs = [...zone.querySelectorAll('.cblock')];
-  if (!cbs.length) { termLine('e','ยังไม่มีโค้ด กรุณาลากบล็อกมาเรียงก่อน'); return; }
-
-  const lines = cbs.map(b => b.dataset.rawcode || b.querySelector('.blk-code').textContent);
-  const code = lines.join('\n');
-
-  clearTerm();
-  termLine('i','--- โค้ดที่รัน ---');
-  lines.forEach(l => termLine('p', l));
-  termLine('i','--- ผลลัพธ์ ---');
-
-  const btn = document.getElementById('runbtn');
-  btn.disabled = true;
-  document.getElementById('run-icon').textContent = '⏳';
-  document.getElementById('run-lbl').textContent = 'กำลังรัน…';
-
-  try {
-    // Patch input() to use our async modal — must inject fresh each run
-    await pyodide.runPythonAsync(`
-import builtins, js, sys
-
-async def _async_input(prompt=''):
-    sys.stdout.flush()
-    result = await js.jsInput(str(prompt))
-    return str(result)
-
-builtins.input = _async_input
-`);
-
-    // Wrap entire user code in async so await input() works at top level
-    const indented = code.split('\n').map(l => '    ' + l).join('\n');
-    const wrapped = `import asyncio\nasync def __user_main__():\n${indented}\nawait __user_main__()`;
-    await pyodide.runPythonAsync(wrapped);
-    termLine('i','--- จบการทำงาน ✓ ---');
-
-    // Save run output to current q state
-    if (qStates[currentQIdx]) {
-      qStates[currentQIdx].runOutput = lastRunOutput;
-      qStates[currentQIdx].didRun = true;
-      // ✅ ได้คะแนนทันทีที่รันสำเร็จ
-      if (!qStates[currentQIdx].runScored) {
-        qStates[currentQIdx].runScored = true;
-        const p = allPuzzles[currentQIdx];
-        const ms = p.maxScore || 10;
-        termLine('i', `🎯 รันสำเร็จ! ได้รับ ${ms} คะแนน`);
+    @media (max-aspect-ratio: 9/16) {
+      .stage {
+        width: 100vw;
+        height: 100dvh;
+        box-shadow: none;
       }
     }
-    renderQNav();
-  } catch(err) {
-    let msg = String(err.message || err);
-    const clean = msg.split('\n')
-      .filter(l => !l.includes('pyodide') && !l.includes('__user_main__') && !l.trim().startsWith('await '))
-      .join('\n').trim();
-    termLine('e', '❌ ' + (clean || msg));
-  }
 
-  btn.disabled = false;
-  document.getElementById('run-icon').textContent = '▶';
-  document.getElementById('run-lbl').textContent = 'รันโค้ด';
-}
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
 
-/* ══════════════════════ TAB ══════════════════════ */
-function switchTab(tab) {
-  ['teacher','student','review'].forEach(t => {
-    document.getElementById(t==='teacher'?'tp':t==='student'?'sp':'rp').style.display = 'none';
-  });
-  document.getElementById(tab==='teacher'?'tp':tab==='student'?'sp':'rp').style.display = 'block';
-  document.getElementById('badge').textContent = tab==='teacher'?'โหมดครู':tab==='student'?'โหมดนักเรียน':'โหมดตรวจงาน';
-  document.getElementById('badge').className = 'badge '+(tab==='teacher'?'t':tab==='student'?'s':'r');
-  document.querySelectorAll('.tabitem').forEach(el=>el.classList.remove('active'));
-  document.getElementById('tab-'+tab[0]).classList.add('active');
-  if (pyodide) document.getElementById('runbtn').disabled = false;
-}
+    /* Initial "love me" interactive trigger */
+    .intro-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: auto;
+    }
 
-/* ══════════════════════ TEACHER — PUZZLE BANK ══════════════════════ */
-function openAddPuzzle() {
-  editingIdx = -1; epBlocks = [];
-  document.getElementById('ep-title').value = '';
-  document.getElementById('ep-desc').value = '';
-  document.getElementById('ep-order').value = '';
-  document.getElementById('ep-blist').innerHTML = '';
-  document.getElementById('edit-panel-title').textContent = '➕ เพิ่มโจทย์ใหม่';
-  document.getElementById('edit-panel').style.display = 'block';
-  document.getElementById('edit-panel').scrollIntoView({behavior:'smooth',block:'start'});
-}
-function openEditPuzzle(i) {
-  editingIdx = i;
-  const p = puzzleBank[i];
-  epBlocks = p.blocks.map((code, j) => ({ code, nick: (p.nicks||[])[j]||'' }));
-  document.getElementById('ep-title').value = p.title;
-  document.getElementById('ep-desc').value = p.desc||'';
-  document.getElementById('ep-order').value = (p.answerOrder||[]).map(x=>x+1).join(',');
-  document.getElementById('ep-score').value = p.maxScore || 10;
-  document.getElementById('ep-blist').innerHTML = '';
-  epBlocks.forEach((_, j) => epRenderBlock(j));
-  document.getElementById('edit-panel-title').textContent = '✏️ แก้ไขโจทย์';
-  document.getElementById('edit-panel').style.display = 'block';
-  document.getElementById('edit-panel').scrollIntoView({behavior:'smooth',block:'start'});
-}
-function cancelEdit() { document.getElementById('edit-panel').style.display = 'none'; }
-function epAddBlock(code='', nick='') {
-  epBlocks.push({ code, nick });
-  epRenderBlock(epBlocks.length - 1);
-}
-function epRenderBlock(j) {
-  const list = document.getElementById('ep-blist');
-  const d = document.createElement('div'); d.className = 'bitem'; d.dataset.j = j;
-  d.innerHTML = `<span class="bnum" style="font-family:var(--fm)">#${j+1}</span>
-    <textarea class="mono" rows="2" placeholder="โค้ด Python…" style="font-family:var(--fm);font-size:12.5px"
-      oninput="epBlocks[${j}].code=this.value">${esc(epBlocks[j].code)}</textarea>
-    <input type="text" class="nick-inp" placeholder='ชื่อเล่น เช่น "รับค่า"'
-      value="${esc(epBlocks[j].nick)}" oninput="epBlocks[${j}].nick=this.value">
-    <button class="dbtn" onclick="epRemoveBlock(${j},this.closest('.bitem'))" title="ลบ">✕</button>`;
-  list.appendChild(d);
-}
-function epRemoveBlock(j, el) { epBlocks.splice(j,1); el.remove(); epRebuild(); }
-function epRebuild() {
-  document.getElementById('ep-blist').innerHTML = '';
-  epBlocks.forEach((_,j) => epRenderBlock(j));
-}
-function saveEditPuzzle() {
-  const title = document.getElementById('ep-title').value.trim();
-  if (!title) { alert('กรุณาใส่ชื่อโจทย์'); return; }
-  if (epBlocks.length < 2) { alert('กรุณาเพิ่มบล็อกอย่างน้อย 2 บล็อก'); return; }
-  const orderStr = document.getElementById('ep-order').value;
-  const answerOrder = orderStr.split(',').map(s=>parseInt(s.trim())-1).filter(n=>!isNaN(n));
-  if (!answerOrder.length) { alert('กรุณาระบุลำดับคำตอบ'); return; }
-  const puzzle = {
-    title,
-    desc: document.getElementById('ep-desc').value.trim(),
-    blocks: epBlocks.map(b=>b.code),
-    nicks: epBlocks.map(b=>b.nick),
-    answerOrder,
-    maxScore: parseInt(document.getElementById('ep-score').value) || 10,
-  };
-  if (editingIdx === -1) puzzleBank.push(puzzle);
-  else puzzleBank[editingIdx] = puzzle;
-  document.getElementById('edit-panel').style.display = 'none';
-  renderPuzzleList();
-}
-function renderPuzzleList() {
-  const wrap = document.getElementById('puzzle-list-wrap');
-  if (!puzzleBank.length) {
-    wrap.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:8px">ยังไม่มีโจทย์</div>';
-    return;
-  }
-  wrap.innerHTML = '';
-  puzzleBank.forEach((p, i) => {
-    const d = document.createElement('div'); d.className = 'puzzle-entry';
-    d.innerHTML = `<span class="pe-num">#${i+1}</span>
-      <span class="pe-title">${esc(p.title)}</span>
-      <span class="pe-meta">${p.blocks.length} บล็อก | <span style="color:var(--warn);font-weight:700">${p.maxScore||10} คะแนน</span></span>
-      <button class="qnav-btn" style="font-size:11px;padding:5px 10px" onclick="openEditPuzzle(${i})">✏️ แก้ไข</button>
-      <button class="pe-delbtn" onclick="deletePuzzle(${i})">✕</button>`;
-    wrap.appendChild(d);
-  });
-}
-function deletePuzzle(i) {
-  if (!confirm(`ลบโจทย์ "${puzzleBank[i].title}"?`)) return;
-  puzzleBank.splice(i, 1); renderPuzzleList();
-}
+    .intro-overlay.hidden {
+      opacity: 0;
+      transform: scale(1.22);
+      pointer-events: none;
+    }
 
-/* ══════════════════════ TEACHER — GENERATE HTML ══════════════════════ */
-function generateAll() {
-  if (!puzzleBank.length) { alert('กรุณาเพิ่มโจทย์อย่างน้อย 1 ข้อก่อน'); return; }
-  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify({ puzzles: puzzleBank }))));
-  const html = buildStudentHTML(encoded);
-  const fname = 'PyPuzzle_' + (puzzleBank[0].title.replace(/[^a-zA-Zก-๙0-9]/g,'_').slice(0,25)||'exam') + '.html';
-  downloadHTML(html, fname);
-  document.getElementById('exp-ok').style.display = 'block';
-  setTimeout(() => document.getElementById('exp-ok').style.display='none', 4000);
-}
+    .love-btn {
+      position: relative;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 28px 46px;
+      outline: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
-/* ══════════════════════ STUDENT — LOAD PUZZLES ══════════════════════ */
-function loadAllPuzzles(data) {
-  // data.puzzles = array of puzzles; shuffle order for this student
-  let puzzles = data.puzzles || [data]; // back-compat single puzzle
-  // Shuffle question order
-  puzzles = shuffleArr([...puzzles]);
-  allPuzzles = puzzles;
-  qStates = puzzles.map(() => ({ checkResult: null, runOutput: '', didRun: false, placed: [], runScored: false }));
-  currentQIdx = 0;
-  renderQNav();
-  loadQ(0);
-}
-function shuffleArr(arr) {
-  for (let i = arr.length-1; i > 0; i--) {
-    const j = Math.floor(Math.random()*(i+1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-function renderQNav() {
-  const row = document.getElementById('qnav-row');
-  if (allPuzzles.length <= 1) { row.style.display='none'; return; }
-  row.style.display = 'flex';
-  row.innerHTML = '<span style="font-size:12px;color:var(--muted);font-weight:700">ข้อ:</span>';
-  allPuzzles.forEach((p, i) => {
-    const btn = document.createElement('button');
-    btn.className = 'qnav-btn' + (i===currentQIdx?' active-q':'');
-    btn.textContent = `${i+1}. ${p.title.slice(0,18)}`;
-    btn.onclick = () => { saveCurrentQState(); loadQ(i); };
-    if (qStates[i].checkResult === true) btn.classList.add('done-q');
-    else if (qStates[i].runScored) btn.classList.add('done-q'); // รันสำเร็จ = ได้คะแนน
-    else if (qStates[i].checkResult === false) btn.classList.add('wrong-q');
-    row.appendChild(btn);
-  });
-}
+    .love-btn:hover {
+      transform: scale(1.06);
+    }
 
-function saveCurrentQState() {
-  if (!allPuzzles.length) return;
-  // save current src/ans zone blocks
-  const ans = [...document.getElementById('ans-zone').querySelectorAll('.cblock')];
-  const src = [...document.getElementById('src-zone').querySelectorAll('.cblock')];
-  qStates[currentQIdx].ansBlocks = ans.map(b => ({ rawcode: b.dataset.rawcode, origIdx: b.dataset.origIdx, indent: b.dataset.indent }));
-  qStates[currentQIdx].srcBlocks = src.map(b => ({ rawcode: b.dataset.rawcode, origIdx: b.dataset.origIdx, indent: b.dataset.indent }));
-  qStates[currentQIdx].runOutput = lastRunOutput;
-}
+    .love-btn:active {
+      transform: scale(0.95);
+    }
 
-function loadQ(idx) {
-  currentQIdx = idx;
-  const p = allPuzzles[idx];
-  document.getElementById('qtitle').textContent = p.title;
-  document.getElementById('qdesc').textContent = p.desc || '';
-  document.getElementById('rbox').className = 'rbox';
-  clearTerm();
+    .love-halo {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(242, 46, 98, 0.28) 0%, rgba(196, 18, 66, 0.09) 46%, transparent 72%);
+      animation: heartbeat 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
 
-  const src = document.getElementById('src-zone');
-  const ans = document.getElementById('ans-zone');
-  src.innerHTML = ''; ans.innerHTML = '';
+    .love-ring {
+      position: absolute;
+      width: 196px;
+      height: 196px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 175, 198, 0.22);
+      animation: ringPulse 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
 
-  // Restore saved state or shuffle fresh
-  const st = qStates[idx];
-  if (st.ansBlocks && st.ansBlocks.length) {
-    st.ansBlocks.forEach(b => ans.appendChild(makeCBlock(b.rawcode, b.origIdx, p.nicks[b.origIdx]||'')));
-    st.srcBlocks.forEach(b => src.appendChild(makeCBlock(b.rawcode, b.origIdx, p.nicks[b.origIdx]||'')));
-  } else {
-    const items = p.blocks.map((code,i) => ({ code, nick:(p.nicks||[])[i]||'', origIdx:i }));
-    shuffleArr(items).forEach(it => src.appendChild(makeCBlock(it.code, it.origIdx, it.nick)));
-  }
+    .love-ring.outer {
+      width: 236px;
+      height: 236px;
+      border-color: rgba(255, 130, 166, 0.11);
+      animation-delay: 0.45s;
+    }
 
-  if (st.checkResult === true) { document.getElementById('rbox').className='rbox ok'; document.getElementById('rbox').textContent='🎉 ถูกต้อง!'; }
-  else if (st.checkResult === false) { document.getElementById('rbox').className='rbox ng'; document.getElementById('rbox').textContent='❌ ยังไม่ถูกต้อง'; }
+    .love-text {
+      position: relative;
+      font-family: 'Great Vibes', 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(3.3rem, 11vw, 4.7rem);
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      line-height: 1.05;
+      color: #ffe3ec;
+      text-shadow:
+        0 0 14px rgba(255, 102, 148, 0.9),
+        0 0 34px rgba(230, 32, 86, 0.65),
+        0 0 70px rgba(190, 12, 60, 0.45);
+      animation: textFloat 3.6s ease-in-out infinite;
+    }
 
-  if (st.runOutput) {
-    lastRunOutput = st.runOutput;
-    st.runOutput.split('\n').filter(Boolean).forEach(l => {
-      const d = document.createElement('div'); d.className='lo'; d.textContent=l;
-      document.getElementById('term').appendChild(d);
-    });
-  } else {
-    termLine('i', `>>> ข้อ ${idx+1}: "${p.title}" — เรียงโค้ดแล้วกด ▶`);
-  }
+    .love-sub {
+      position: relative;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(0.82rem, 2.6vw, 0.98rem);
+      letter-spacing: 0.3em;
+      text-transform: lowercase;
+      color: rgba(255, 206, 222, 0.62);
+      text-shadow: 0 0 12px rgba(255, 90, 140, 0.4);
+      animation: hintPulse 2.8s ease-in-out infinite;
+    }
 
-  renderQNav();
-}
+    /* Poetic footer + replay control after bloom */
+    .bloom-footer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 5.2%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      z-index: 12;
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 1.6s ease, transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
-/* ══════════════════════ STUDENT — DRAG BLOCKS ══════════════════════ */
-function makeCBlock(code, origIdx, nick) {
-  const div = document.createElement('div');
-  div.className = 'cblock'; div.draggable = true;
-  div.dataset.origIdx = origIdx;
-  div.dataset.indent = 0;
-  div.dataset.rawcode = code;
-  const hasNick = nick && nick.trim();
-  div.innerHTML = `
-    <span class="grip">⠿⠿</span>
-    <div class="blk-disp">
-      ${hasNick ? `<span class="blk-nick">📦 ${esc(nick)}</span>` : ''}
-      <span class="blk-code">${esc(code)}</span>
-      ${hasNick ? `<span class="show-tog" onclick="toggleCode(this)">▸ ดูโค้ด</span>` : ''}
-    </div>
-    <div class="ictl">
-      <button class="ibtn" onclick="chgIndent(this,-1)">←</button>
-      <span class="ilvl">0</span>
-      <button class="ibtn" onclick="chgIndent(this,1)">→</button>
-    </div>`;
-  if (hasNick) div.querySelector('.blk-code').style.display = 'none';
-  div.addEventListener('dragstart', () => { dragEl=div; setTimeout(()=>div.classList.add('dragging'),0); });
-  div.addEventListener('dragend',   () => div.classList.remove('dragging'));
-  return div;
-}
-function toggleCode(el) {
-  const c = el.parentElement.querySelector('.blk-code');
-  const h = c.style.display==='none';
-  c.style.display = h?'block':'none';
-  el.textContent = h?'▾ ซ่อนโค้ด':'▸ ดูโค้ด';
-}
-function chgIndent(btn, delta) {
-  const blk = btn.closest('.cblock');
-  let lv = Math.max(0, Math.min(6, parseInt(blk.dataset.indent||0)+delta));
-  blk.dataset.indent = lv;
-  btn.parentElement.querySelector('.ilvl').textContent = lv;
-  const raw = blk.dataset.rawcode.replace(/^ +/,'');
-  const ind = '    '.repeat(lv) + raw;
-  blk.dataset.rawcode = ind;
-  blk.querySelector('.blk-code').textContent = ind;
-}
-function dOver(e)  { e.preventDefault(); e.currentTarget.classList.add('over'); }
-function dLeave(e) { e.currentTarget.classList.remove('over'); }
-function dDrop(e, zone) {
-  e.preventDefault(); e.currentTarget.classList.remove('over');
-  if (!dragEl) return;
-  const target = document.getElementById(zone==='ans'?'ans-zone':'src-zone');
-  const after = dragAfter(target, e.clientY);
-  if (after) target.insertBefore(dragEl, after); else target.appendChild(dragEl);
-  dragEl = null;
-}
-function dragAfter(container, y) {
-  return [...container.querySelectorAll('.cblock:not(.dragging)')].reduce((cl,ch) => {
-    const b = ch.getBoundingClientRect();
-    const o = y - b.top - b.height/2;
-    return (o<0 && o>cl.offset) ? {offset:o,element:ch} : cl;
-  },{offset:-Infinity}).element;
-}
+    .bloom-footer.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
 
-function checkAns() {
-  if (!allPuzzles.length) { alert('ยังไม่มีโจทย์'); return; }
-  const p = allPuzzles[currentQIdx];
-  const placed = [...document.getElementById('ans-zone').querySelectorAll('.cblock')];
-  if (!placed.length) { alert('กรุณาลากโค้ดมาเรียงก่อน'); return; }
-  const stuOrder = placed.map(b=>parseInt(b.dataset.origIdx));
-  const ok = JSON.stringify(stuOrder) === JSON.stringify(p.answerOrder);
-  qStates[currentQIdx].checkResult = ok;
-  const rb = document.getElementById('rbox');
-  if (ok) { rb.className='rbox ok'; rb.textContent='🎉 ถูกต้อง! ข้อนี้เรียงได้ถูกต้องแล้ว'; }
-  else { rb.className='rbox ng'; rb.innerHTML=`❌ ยังไม่ถูกต้อง — ลำดับที่เรียง: [${stuOrder.map(i=>i+1).join(', ')}]`; }
-  renderQNav();
-}
+    .bloom-caption {
+      font-family: 'Great Vibes', 'Cormorant Garamond', serif;
+      font-size: clamp(1.65rem, 5.4vw, 2.25rem);
+      color: rgba(255, 222, 234, 0.9);
+      text-shadow:
+        0 0 14px rgba(255, 92, 140, 0.65),
+        0 0 32px rgba(205, 18, 72, 0.45);
+      letter-spacing: 0.04em;
+    }
 
-function resetQ() {
-  if (!allPuzzles.length) return;
-  qStates[currentQIdx] = { checkResult: null, runOutput: '', didRun: false };
-  loadQ(currentQIdx);
-}
+    .replay-btn {
+      background: rgba(255, 190, 212, 0.07);
+      border: 1px solid rgba(255, 186, 208, 0.22);
+      color: rgba(255, 218, 230, 0.78);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 0.88rem;
+      letter-spacing: 0.22em;
+      padding: 7px 20px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease, transform 0.25s ease;
+    }
 
-/* ══════════════════════ STUDENT — EXPORT ══════════════════════ */
-function exportWork() {
-  const name = document.getElementById('student-name').value.trim();
-  if (!name) { alert('กรุณากรอกชื่อนักเรียนก่อน Export'); return; }
-  if (!allPuzzles.length) { alert('ยังไม่มีโจทย์'); return; }
+    .replay-btn:hover {
+      background: rgba(255, 130, 168, 0.16);
+      border-color: rgba(255, 186, 208, 0.46);
+      color: #fff0f5;
+      transform: translateY(-1px);
+    }
 
-  saveCurrentQState();
+    .replay-btn:active {
+      transform: scale(0.96);
+    }
 
-  const results = allPuzzles.map((p, i) => {
-    const st = qStates[i];
-    const ansBlocks = st.ansBlocks || [];
-    const stuOrder = ansBlocks.map(b => parseInt(b.origIdx));
-    const finalCode = ansBlocks.map(b => b.rawcode||'').join('\n');
-    return {
-      puzzleTitle: p.title,
-      puzzleIdx: i,
-      answerOrder: stuOrder,
-      correctOrder: p.answerOrder,
-      isCorrect: st.checkResult,
-      didRun: st.didRun,
-      runScored: st.runScored || false,
-      maxScore: p.maxScore || 10,
-      runOutput: (st.runOutput||'').slice(0,2000),
-      finalCode,
-      puzzleData: p,
-    };
-  });
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(0.94); opacity: 0.72; }
+      25% { transform: scale(1.07); opacity: 1; }
+      42% { transform: scale(0.99); opacity: 0.85; }
+      58% { transform: scale(1.05); opacity: 0.96; }
+    }
 
-  const payload = { studentName: name, submittedAt: new Date().toISOString(), results };
-  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    @keyframes ringPulse {
+      0%, 100% { transform: scale(0.96); opacity: 0.35; }
+      50% { transform: scale(1.08); opacity: 0.75; }
+    }
 
-  const codePreview = results.map((r,i) =>
-    `=== ข้อ ${i+1}: ${r.puzzleTitle} ${r.isCorrect===true?'✓':r.isCorrect===false?'✗':'?'} ===\n${r.finalCode||'(ยังไม่ได้เรียง)'}`
-  ).join('\n\n');
+    @keyframes textFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
 
-  const html = `<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>งานของ ${esc(name)}</title><meta name="pypuzzle-submission" content="${encoded}"></head><body style="font-family:monospace;background:#07090f;color:#dde4ff;padding:20px"><h2 style="color:#00e5b0">📄 งาน PyPuzzle — ${esc(name)}</h2><p style="color:#5a6494;font-size:12px;margin:6px 0 14px">ส่งงานเมื่อ: ${new Date().toLocaleString('th-TH')}</p><pre style="background:#060810;padding:14px;border-radius:8px;border:1px solid #2a3252;font-size:13px;overflow-x:auto;line-height:1.6">${esc(codePreview)}</pre></body></html>`;
-
-  downloadHTML(html, `งาน_${name.replace(/\s+/g,'_')}_PyPuzzle.html`);
-  alert('✅ ส่งงานสำเร็จ! ไฟล์ถูกดาวน์โหลดแล้ว — ส่งให้ครูตรวจได้เลย');
-}
-
-/* ══════════════════════ REVIEW — IMPORT ══════════════════════ */
-function dzOver(e)  { e.preventDefault(); document.getElementById('drop-zone').classList.add('dzon'); }
-function dzLeave(e) { document.getElementById('drop-zone').classList.remove('dzon'); }
-function dzDrop(e)  { e.preventDefault(); document.getElementById('drop-zone').classList.remove('dzon'); importFiles2([...e.dataTransfer.files]); }
-function importFiles(e) { importFiles2([...e.target.files]); e.target.value=''; }
-
-function importFiles2(files) {
-  const htmls = files.filter(f => f.name.endsWith('.html'));
-  if (!htmls.length) { alert('กรุณาเลือกไฟล์ .html'); return; }
-  let done = 0;
-  htmls.forEach(f => {
-    const r = new FileReader();
-    r.onload = ev => {
-      const parsed = parseSubmission(ev.target.result);
-      if (parsed) {
-        const exists = studentAnswers.findIndex(s => s.studentName===parsed.studentName);
-        if (exists >= 0) studentAnswers[exists] = parsed; else studentAnswers.push(parsed);
-      }
-      done++;
-      if (done === htmls.length) {
-        refreshReviewList();
-        // Auto-grade all loaded students
-        studentAnswers.forEach((_, i) => { if (!studentAnswers[i]._aiGrade) gradeStudent(i); });
-      }
-    };
-    r.readAsText(f);
-  });
-}
-
-function parseSubmission(html) {
-  try {
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    const meta = doc.querySelector('meta[name="pypuzzle-submission"]');
-    if (!meta) return null;
-    const json = decodeURIComponent(escape(atob(meta.getAttribute('content'))));
-    return JSON.parse(json);
-  } catch(e) { return null; }
-}
-
-/* ══════════════════════ REVIEW — AI GRADING ══════════════════════ */
-async function gradeStudent(i) {
-  const s = studentAnswers[i];
-  if (!s || s._aiGrading) return;
-  s._aiGrading = true;
-  s._aiGrade = null;
-  refreshReviewList();
-
-  const results = s.results || [];
-  const prompt = buildGradePrompt(s.studentName, results);
-
-  try {
-    const resp = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
-        system: `คุณคือผู้ช่วยครูที่ตรวจการบ้านโจทย์เรียงโค้ด Python ของนักเรียน ตอบเป็นภาษาไทย ตอบใน JSON เท่านั้น ไม่มี markdown backtick ไม่มีข้อความอื่น`,
-        messages: [{ role: 'user', content: prompt }]
-      })
-    });
-    const data = await resp.json();
-    const text = (data.content||[]).map(c=>c.text||'').join('');
-    const clean = text.replace(/```json|```/g,'').trim();
-    const grade = JSON.parse(clean);
-    s._aiGrade = grade;
-  } catch(e) {
-    s._aiGrade = { score: '?', comment: 'ไม่สามารถเชื่อมต่อ AI ได้ กรุณาตรวจสอบการเชื่อมต่อ', perQuestion: [] };
-  }
-  s._aiGrading = false;
-  refreshReviewList();
-  if (selStuIdx === i) showStudent(i);
-}
-
-function buildGradePrompt(name, results) {
-  const totalMax = results.reduce((s,r) => s + (r.maxScore||10), 0);
-  const qDetails = results.map((r, i) => {
-    const correctOrder = (r.correctOrder||[]).map(n=>n+1).join(',');
-    const stuOrder = (r.answerOrder||[]).map(n=>n+1).join(',');
-    const isCorrect = r.isCorrect;
-    const runScored = r.runScored || r.didRun;
-    const maxScore = r.maxScore || 10;
-    const earnedScore = runScored ? maxScore : 0;
-    return `ข้อ ${i+1}: ${r.puzzleTitle} (คะแนนเต็ม ${maxScore} คะแนน)
-- ลำดับที่ถูก: [${correctOrder}]
-- ลำดับนักเรียน: [${stuOrder}]
-- ผลตรวจลำดับ: ${isCorrect===true?'ถูกต้อง':isCorrect===false?'ผิด':'ยังไม่ได้ตรวจ'}
-- รันโค้ดสำเร็จ (ไม่มี error): ${runScored?'✅ ใช่':'❌ ไม่'}
-- คะแนนที่ได้: ${earnedScore}/${maxScore} (${runScored?'รันสำเร็จ ได้คะแนนเต็ม':'ยังไม่ได้รัน หรือ error'})
-- Output: ${r.runOutput||'(ไม่มี)'}
-- โค้ดที่เรียง:\n${r.finalCode||'(ว่าง)'}`;
-  }).join('\n\n');
-
-  // Pre-calculate scores
-  const earnedTotal = results.reduce((s,r) => s + ((r.runScored||r.didRun) ? (r.maxScore||10) : 0), 0);
-
-  return `ตรวจงานของ "${name}" ที่มีทั้งหมด ${results.length} ข้อ (คะแนนรวม ${earnedTotal}/${totalMax}):
-
-${qDetails}
-
-หมายเหตุ: ระบบให้คะแนนตามเงื่อนไข "รันโค้ดสำเร็จไม่มี error = ได้คะแนนเต็มข้อนั้น"
-
-ตอบ JSON รูปแบบนี้เท่านั้น:
-{
-  "score": "${earnedTotal}/${totalMax}",
-  "percent": ${Math.round(earnedTotal/totalMax*100)},
-  "comment": "ความเห็นรวมภาษาไทย 2-3 ประโยค เชิงบวกและสร้างสรรค์",
-  "perQuestion": [
-    {"q": 1, "correct": true, "earned": 10, "maxScore": 10, "note": "ความเห็นสั้นๆ เฉพาะข้อ"},
-    ...
-  ]
-}`;
-}
-
-/* ══════════════════════ REVIEW — UI ══════════════════════ */
-function refreshReviewList() {
-  const list = document.getElementById('stu-list');
-  const wrap = document.getElementById('clear-wrap');
-  if (!studentAnswers.length) {
-    list.innerHTML = '<div style="font-size:12px;color:var(--muted)">ยังไม่มีข้อมูล</div>';
-    wrap.style.display = 'none'; return;
-  }
-  wrap.style.display = 'flex';
-  list.innerHTML = '';
-
-  // Refresh import list
-  const impList = document.getElementById('import-list');
-  impList.innerHTML = '';
-  studentAnswers.forEach((s, i) => {
-    const rr = s.results || [];
-    const totalMax3 = rr.reduce((a,r)=>a+(r.maxScore||10),0);
-    const earned3   = rr.reduce((a,r)=>a+((r.runScored||r.didRun)?(r.maxScore||10):0),0);
-    const pct3 = totalMax3>0?Math.round(earned3/totalMax3*100):0;
-    const d = document.createElement('div'); d.className='import-item';
-    d.innerHTML = `<span class="iname">${esc(s.studentName)}</span>
-      <span class="imeta">${s.results?s.results.length:0} ข้อ</span>
-      ${s._aiGrading?'<span style="font-size:11px;color:var(--muted)">AI กำลังตรวจ…</span>':''}
-      <span style="font-size:12px;font-weight:700;color:${pct3>=70?'var(--success)':pct3>=50?'var(--warn)':'var(--danger)'}">${earned3}/${totalMax3}</span>
-      <button class="imp-rm" onclick="removeStu(${i})">✕</button>`;
-    impList.appendChild(d);
-  });
-
-  studentAnswers.forEach((s, i) => {
-    const g = s._aiGrade;
-    const div = document.createElement('div');
-    div.className = 'stu-item' + (i===selStuIdx?' sel':'');
-    div.onclick = () => showStudent(i);
-    // Always compute rule-based score
-    const rr = s.results || [];
-    const totalMax2 = rr.reduce((a,r)=>a+(r.maxScore||10),0);
-    const earned2   = rr.reduce((a,r)=>a+((r.runScored||r.didRun)?(r.maxScore||10):0),0);
-    const pct2 = totalMax2>0?Math.round(earned2/totalMax2*100):0;
-    let badge = `<span class="sbadge ${pct2>=70?'ok':pct2>=50?'part':'ng'}">${earned2}/${totalMax2} (${pct2}%)</span>`;
-    if (s._aiGrading) badge += '<span class="sbadge none" style="margin-left:4px">⏳ AI…</span>';
-    div.innerHTML = `<div class="sname">${esc(s.studentName)}</div>
-      <div class="smeta">${new Date(s.submittedAt).toLocaleString('th-TH')}</div>${badge}`;
-    list.appendChild(div);
-  });
-}
-
-function showStudent(i) {
-  selStuIdx = i;
-  refreshReviewList();
-  const s = studentAnswers[i];
-  const g = s._aiGrade;
-  const main = document.getElementById('rmain');
-
-  // ─── Quick rule-based score (ไม่ต้องรอ AI) ───
-  const results = s.results || [];
-  const totalMax = results.reduce((acc,r) => acc + (r.maxScore||10), 0);
-  const earned   = results.reduce((acc,r) => acc + ((r.runScored||r.didRun) ? (r.maxScore||10) : 0), 0);
-  const pctQuick = totalMax > 0 ? Math.round(earned/totalMax*100) : 0;
-  const colorQ   = pctQuick>=70?'var(--success)':pctQuick>=50?'var(--warn)':'var(--danger)';
-  const quickRows = results.map((r,qi) => {
-    const ms = r.maxScore||10;
-    const got = (r.runScored||r.didRun) ? ms : 0;
-    const orderOk = r.isCorrect===true;
-    return `<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">
-      <span style="font-size:11px;color:var(--muted);font-family:var(--fm);min-width:32px">ข้อ ${qi+1}</span>
-      <span style="font-size:12px;flex:1;color:var(--text)">${esc(r.puzzleTitle||'')}</span>
-      <span style="font-size:11px;color:var(--muted)">${(r.runScored||r.didRun)?'▶ รันสำเร็จ':'⚠ ยังไม่ได้รัน'}</span>
-      ${orderOk?'<span style="font-size:11px;color:var(--accent2)">⭐ เรียงถูก</span>':''}
-      <span style="font-size:13px;font-weight:800;color:${got>0?'var(--accent2)':'var(--danger)'}">${got}/${ms}</span>
-    </div>`;
-  }).join('');
-  const quickHTML = `<div style="background:rgba(61,127,255,.05);border:1px solid rgba(61,127,255,.2);border-radius:13px;padding:16px;margin-bottom:14px">
-    <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;font-family:var(--fm)">📊 คะแนนตามเกณฑ์ (รันสำเร็จ = ได้คะแนน)</div>
-    <div style="font-size:30px;font-weight:800;color:${colorQ};margin-bottom:8px">${earned}<span style="font-size:14px;color:var(--muted)">/${totalMax}</span> <span style="font-size:14px">(${pctQuick}%)</span></div>
-    <div style="border-top:1px solid var(--border);padding-top:8px">${quickRows}</div>
-  </div>`;
-
-  let aiHTML = '';
-  if (s._aiGrading) {
-    aiHTML = `<div class="ai-box loading"><div class="ai-title">🤖 AI กำลังตรวจ…</div>
-      <div class="ai-thinking"><div class="ai-spinner"></div>วิเคราะห์งานของ ${esc(s.studentName)}</div></div>`;
-  } else if (g) {
-    const pct = g.percent||0;
-    const color = pct>=70?'var(--success)':pct>=50?'var(--warn)':'var(--danger)';
-    const perQ = (g.perQuestion||[]).map(q=>
-      `<div style="display:flex;gap:8px;align-items:start;padding:7px 0;border-bottom:1px solid var(--border)">
-        <span style="font-size:11px;color:var(--muted);font-family:var(--fm);min-width:32px">ข้อ ${q.q}</span>
-        <span style="font-size:11px;flex-shrink:0">${q.correct?'✅':'❌'}</span>
-        <span style="font-size:12px;color:var(--text);line-height:1.5;flex:1">${esc(q.note||'')}</span>
-        <span style="font-size:12px;font-weight:700;color:var(--warn);white-space:nowrap">${q.earned !== undefined ? q.earned : (q.correct ? (q.maxScore||'') : 0)}${q.maxScore !== undefined ? '/'+q.maxScore : ''}</span>
-      </div>`
-    ).join('');
-    aiHTML = `<div class="ai-box done">
-      <div class="ai-title">🤖 ผลตรวจ AI</div>
-      <div class="ai-score" style="color:${color}">${g.score} <span style="font-size:16px">(${pct}%)</span></div>
-      <div class="ai-comment" style="margin-bottom:12px">${esc(g.comment||'')}</div>
-      ${perQ ? `<div style="border-top:1px solid var(--border);padding-top:8px;margin-top:4px">${perQ}</div>` : ''}
-    </div>`;
-  } else {
-    aiHTML = `<div class="ai-box err"><div class="ai-title">🤖 AI</div><div style="font-size:12px;color:var(--muted)">ยังไม่ได้ตรวจ <button class="qnav-btn" onclick="gradeStudent(${i})" style="margin-left:8px;font-size:11px">ตรวจใหม่</button></div></div>`;
-  }
-
-  // per-question details
-  const qTabs = results.length > 1
-    ? `<div class="ptab-row">${results.map((_,qi)=>`<button class="ptab ${qi===0?'ap':''}" id="ptab-${qi}" onclick="showQDetail(${qi})">${qi+1}. ${esc((results[qi].puzzleTitle||'').slice(0,16))}</button>`).join('')}</div>`
-    : '';
-
-  main.innerHTML = `
-    <div style="margin-bottom:14px">
-      <div style="font-size:18px;font-weight:800;color:var(--text)">${esc(s.studentName)}</div>
-      <div style="font-size:11px;color:var(--muted);font-family:var(--fm);margin-top:3px">ส่งเมื่อ ${new Date(s.submittedAt).toLocaleString('th-TH')} | ${results.length} ข้อ
-        <button class="qnav-btn" onclick="gradeStudent(${i})" style="font-size:10px;padding:3px 9px;margin-left:8px">🔄 ตรวจใหม่</button>
-      </div>
-    </div>
-    ${quickHTML}
-    ${aiHTML}
-    ${qTabs}
-    <div id="qdetail-wrap"></div>`;
-
-  showQDetail(0, results);
-}
-
-function showQDetail(qi, results) {
-  const s = studentAnswers[selStuIdx];
-  const res = results || s.results || [];
-  // update tab highlights
-  document.querySelectorAll('.ptab').forEach((t,i) => t.classList.toggle('ap', i===qi));
-
-  const r = res[qi]; if (!r) return;
-  const pd = r.puzzleData;
-  let orderHTML = '';
-  if (pd && r.answerOrder && r.answerOrder.length) {
-    const rows = r.answerOrder.map((blockIdx, pos) => {
-      const code = pd.blocks[blockIdx]||'?';
-      const correctIdx = pd.answerOrder ? pd.answerOrder[pos] : -1;
-      const ok = blockIdx === correctIdx;
-      const expected = pd.answerOrder && pd.blocks ? (pd.blocks[pd.answerOrder[pos]]||'') : '';
-      return `<div class="order-blk ${ok?'correct':'wrong'}">
-        <span class="order-num">#${pos+1}</span>
-        <span class="order-code">${esc(code)}</span>
-        <span class="order-mark">${ok?'✅':'❌'}</span>
-      </div>${!ok?`<div style="padding:2px 0 3px 32px;font-size:11px;color:var(--muted);font-family:var(--fm)">↳ ควรเป็น: ${esc(expected)}</div>`:''}`;
-    }).join('');
-    orderHTML = `<div class="review-order"><div class="ro-title">ลำดับที่นักเรียนเรียง vs ที่ถูกต้อง</div><div class="order-blocks">${rows}</div></div>`;
-  }
-  document.getElementById('qdetail-wrap').innerHTML = `
-    ${orderHTML}
-    <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px;font-family:var(--fm)">📟 โค้ดที่ส่งมา</div>
-    <div class="rterm">${esc(r.finalCode||'(ว่าง)')}</div>
-    ${r.runOutput?`<div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:12px 0 7px;font-family:var(--fm)">📺 Output</div><div class="rterm">${esc(r.runOutput)}</div>`:''}`;
-}
-
-function removeStu(i) {
-  studentAnswers.splice(i,1);
-  if (selStuIdx===i) { selStuIdx=null; document.getElementById('rmain').innerHTML='<div class="rempty"><div style="font-size:32px">👈</div><div>เลือกนักเรียน</div></div>'; }
-  else if (selStuIdx>i) selStuIdx--;
-  refreshReviewList();
-}
-function clearAll() {
-  if (!confirm('ล้างข้อมูลทั้งหมด?')) return;
-  studentAnswers=[]; selStuIdx=null;
-  document.getElementById('rmain').innerHTML='<div class="rempty"><div style="font-size:32px">👈</div><div>เลือกนักเรียน</div></div>';
-  refreshReviewList();
-}
-
-/* ══════════════════════ BUILD STUDENT HTML ══════════════════════ */
-function buildStudentHTML(encoded) {
-  return `<!DOCTYPE html>
-<html lang="th">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PyPuzzle</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Kanit:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js"><\/script>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#07090f;--surface:#0e1118;--surface2:#141824;--border:#1e2538;--border2:#2a3252;--accent:#3d7fff;--accent2:#00e5b0;--warn:#ffb800;--danger:#ff4560;--text:#dde4ff;--muted:#5a6494;--muted2:#3a4060;--code-bg:#060810;--fm:'JetBrains Mono',monospace;--fu:'Kanit',sans-serif;}
-body{font-family:var(--fu);background:var(--bg);color:var(--text);min-height:100vh;background-image:radial-gradient(ellipse at 15% 15%,rgba(61,127,255,.07) 0%,transparent 55%),radial-gradient(ellipse at 85% 85%,rgba(0,229,176,.05) 0%,transparent 55%)}
-header{background:rgba(14,17,24,.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:12px 22px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100}
-.logo{font-family:var(--fm);font-size:17px;font-weight:700;letter-spacing:-1px}.logo .py{color:var(--accent)}.logo .puz{color:var(--accent2)}
-.badge{font-size:10px;font-weight:700;padding:3px 10px;border-radius:99px;text-transform:uppercase;letter-spacing:.8px;font-family:var(--fm);background:rgba(0,229,176,.1);color:var(--accent2);border:1px solid rgba(0,229,176,.25)}
-.hs{flex:1}.py-status{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);font-family:var(--fm)}
-.pydot{width:7px;height:7px;border-radius:50%;background:var(--muted)}.pydot.ok{background:var(--accent2);box-shadow:0 0 7px var(--accent2)}.pydot.loading{background:var(--warn);animation:pulse 1.2s infinite}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
-.app{max-width:1100px;margin:0 auto;padding:22px 16px}
-.name-row{display:flex;gap:8px;align-items:center;margin-bottom:14px}
-.name-row label{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;font-family:var(--fm)}
-input[type=text]{background:var(--code-bg);border:1px solid var(--border2);border-radius:8px;color:var(--text);padding:9px 12px;font-size:13px;font-family:var(--fu);outline:none;transition:.15s}
-input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(61,127,255,.22)}
-.qnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
-.qnav-lbl{font-size:12px;color:var(--muted);font-weight:700;font-family:var(--fm)}
-.qbtn{background:var(--surface2);border:1px solid var(--border2);color:var(--muted);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;transition:.15s;font-family:var(--fu)}
-.qbtn:hover{border-color:var(--accent);color:var(--accent)}.qbtn.aq{background:rgba(61,127,255,.12);border-color:var(--accent);color:var(--accent)}.qbtn.dq{background:rgba(0,229,176,.08);border-color:rgba(0,229,176,.35);color:var(--accent2)}.qbtn.wq{background:rgba(255,69,96,.08);border-color:rgba(255,69,96,.3);color:var(--danger)}
-.qbox{background:linear-gradient(135deg,rgba(61,127,255,.08),rgba(0,229,176,.04));border:1px solid var(--border2);border-radius:14px;padding:16px 20px;margin-bottom:16px}
-.qtitle{font-size:16px;font-weight:700;color:var(--warn);margin-bottom:6px}.qdesc{font-size:13px;color:var(--text);line-height:1.65;opacity:.85}
-.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
-@media(max-width:660px){.sgrid{grid-template-columns:1fr}}
-.zlabel{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-family:var(--fm);display:flex;align-items:center;gap:7px}
-.zdot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}.zdot.s{background:var(--warn)}.zdot.a{background:var(--accent)}
-.dzone{min-height:190px;background:var(--surface);border:2px dashed var(--border2);border-radius:13px;padding:8px;transition:.2s}
-.dzone.over{border-color:var(--accent);background:rgba(61,127,255,.07);border-style:solid}.dzone.az{border-color:rgba(0,229,176,.2)}
-.cblock{background:var(--code-bg);border:1px solid var(--border2);border-radius:10px;padding:9px 10px;margin-bottom:6px;cursor:grab;user-select:none;transition:.15s;display:flex;align-items:stretch;gap:8px}
-.cblock:active{cursor:grabbing}.cblock.dragging{opacity:.22;border-style:dashed;transform:scale(.97)}.cblock:hover{border-color:var(--accent)}
-.grip{color:var(--muted2);font-size:10px;flex-shrink:0;display:flex;align-items:center;padding-right:3px;letter-spacing:-1px}
-.bdisp{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.bnick{font-size:11px;font-weight:700;color:#9eb0ff;background:rgba(61,127,255,.12);border-radius:5px;padding:2px 8px;display:inline-block;width:fit-content}
-.bcode{font-family:var(--fm);font-size:12px;white-space:pre;overflow-x:auto;color:#c8d4f8;line-height:1.55}
-.btog{font-size:10px;color:rgba(61,127,255,.5);cursor:pointer;margin-top:1px;font-family:var(--fm)}
-.btog:hover{color:var(--accent)}
-.ictl{display:flex;align-items:center;gap:3px;flex-shrink:0;align-self:center}
-.ibtn{background:var(--surface2);border:1px solid var(--border2);color:var(--muted);width:20px;height:20px;border-radius:5px;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;transition:.1s}
-.ibtn:hover{border-color:var(--accent);color:var(--accent)}.ilvl{font-size:10px;color:var(--muted);min-width:12px;text-align:center;font-family:var(--fm)}
-.arow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.runbtn{background:var(--accent);border:none;color:#fff;padding:10px 20px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:700;transition:.15s;display:flex;align-items:center;gap:7px;font-family:var(--fu);box-shadow:0 3px 14px rgba(61,127,255,.35)}
-.runbtn:hover{background:#5590ff}.runbtn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
-.chkbtn{background:var(--accent2);border:none;color:#07090f;padding:10px 20px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:700;transition:.15s;font-family:var(--fu)}
-.chkbtn:hover{opacity:.85}
-.rstbtn{background:var(--surface2);border:1px solid var(--border2);color:var(--muted);padding:10px 16px;border-radius:10px;cursor:pointer;font-size:13px;transition:.15s;font-family:var(--fu);font-weight:600}
-.rstbtn:hover{border-color:var(--danger);color:var(--danger)}
-.expbtn{background:rgba(255,184,0,.1);border:1px solid rgba(255,184,0,.3);color:var(--warn);padding:10px 16px;border-radius:10px;cursor:pointer;font-size:13px;transition:.15s;font-family:var(--fu);font-weight:700;margin-left:auto}
-.expbtn:hover{background:rgba(255,184,0,.2);border-color:var(--warn)}
-.rbox{border-radius:11px;padding:12px 16px;margin-top:4px;font-size:14px;font-weight:700;display:none}
-.rbox.ok{background:rgba(0,229,176,.09);border:1px solid rgba(0,229,176,.3);color:var(--accent2);display:block}
-.rbox.ng{background:rgba(255,69,96,.08);border:1px solid rgba(255,69,96,.25);color:var(--danger);display:block}
-.twrap{margin-top:16px}
-.thdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-.ttl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;display:flex;align-items:center;gap:8px;font-family:var(--fm)}
-.tdots{display:flex;gap:5px;align-items:center}.tdd{width:9px;height:9px;border-radius:50%}.tdd1{background:#ff5f57}.tdd2{background:#febc2e}.tdd3{background:#28c840}
-.clrbtn{font-size:11px;color:var(--muted);background:none;border:none;cursor:pointer;padding:3px 8px;font-family:var(--fm)}
-.terminal{background:#04060e;border:1px solid var(--border);border-radius:12px;padding:14px 16px;font-family:var(--fm);font-size:12.5px;min-height:110px;max-height:280px;overflow-y:auto;line-height:1.7}
-.lo{white-space:pre-wrap;word-break:break-all;color:#d0dbff}.le{color:var(--danger);white-space:pre-wrap;word-break:break-all}.li{color:var(--muted);font-style:italic}.lp{color:var(--accent2);white-space:pre-wrap}
-.iover{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
-.imodal{background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:24px;width:380px;max-width:92vw}
-.imodal h3{font-size:14px;font-weight:700;margin-bottom:6px}.imodal p{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.5}.imodal input{margin-bottom:14px}
-.mbtns{display:flex;gap:9px;justify-content:flex-end}
-.mok{background:var(--accent);border:none;color:#fff;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700;font-family:var(--fu)}
-.mcx{background:var(--surface2);border:1px solid var(--border2);color:var(--muted);padding:8px 15px;border-radius:8px;cursor:pointer;font-size:13px;font-family:var(--fu)}
-::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
-<\/style>
-<\/head>
+    @keyframes hintPulse {
+      0%, 100% { opacity: 0.42; }
+      50% { opacity: 0.82; }
+    }
+  </style>
+</head>
 <body>
-<header>
-  <div class="logo"><span class="py">Py<\/span><span class="puz">Puzzle<\/span><\/div>
-  <span class="badge">โหมดนักเรียน<\/span>
-  <div class="hs"><\/div>
-  <div class="py-status"><span class="pydot loading" id="pydot"><\/span><span id="pytext">กำลังโหลด Python…<\/span><\/div>
-<\/header>
-<div class="app">
-  <div class="name-row"><label>👤 ชื่อนักเรียน:<\/label><input type="text" id="sname" placeholder="กรอกชื่อ-นามสกุล" style="max-width:260px"><\/div>
-  <div id="qnav" class="qnav" style="display:none"><\/div>
-  <div class="qbox"><div class="qtitle" id="qtitle"><\/div><div class="qdesc" id="qdesc"><\/div><\/div>
-  <div class="sgrid">
-    <div><div class="zlabel"><span class="zdot s"><\/span>บล็อกโค้ด (ลากออกไป)<\/div><div class="dzone" id="src-zone" ondragover="dO(event)" ondrop="dDrop(event,'s')" ondragleave="dL(event)"><\/div><\/div>
-    <div><div class="zlabel"><span class="zdot a"><\/span>เรียงคำตอบที่นี่<\/div><div class="dzone az" id="ans-zone" ondragover="dO(event)" ondrop="dDrop(event,'a')" ondragleave="dL(event)"><\/div><\/div>
-  <\/div>
-  <div class="arow">
-    <button class="runbtn" id="runbtn" onclick="runCode()" disabled><span id="ri">▶<\/span><span id="rl">รันโค้ด<\/span><\/button>
-    <button class="chkbtn" onclick="checkAns()">✅ ตรวจข้อนี้<\/button>
-    <button class="rstbtn" onclick="resetQ()">↺ รีเซ็ต<\/button>
-    <button class="expbtn" onclick="exportWork()">📤 ส่งงาน<\/button>
-  <\/div>
-  <div class="rbox" id="rbox"><\/div>
-  <div class="twrap">
-    <div class="thdr"><div class="ttl"><div class="tdots"><div class="tdd tdd1"><\/div><div class="tdd tdd2"><\/div><div class="tdd tdd3"><\/div><\/div>Terminal<\/div><button class="clrbtn" onclick="clrT()">ล้าง<\/button><\/div>
-    <div class="terminal" id="term"><div class="li">>>> กำลังโหลด Python…<\/div><\/div>
-  <\/div>
-<\/div>
-<div class="iover" id="iover" style="display:none">
-  <div class="imodal"><h3>📥 Input<\/h3><p id="iprompt"><\/p><input type="text" id="ifield" onkeydown="if(event.key==='Enter')okI()"><div class="mbtns"><button class="mcx" onclick="cxI()">ยกเลิก<\/button><button class="mok" onclick="okI()">ยืนยัน ↵<\/button><\/div><\/div>
-<\/div>
-<script>
-var ALL_PUZZLES=null,CQ=0,QS=[],dragEl=null,pyodide=null,inputCb=null,LRO='';
-(function(){
-  try{var d=JSON.parse(decodeURIComponent(escape(atob('${encoded}'))));loadAll(d);}catch(e){document.getElementById('qtitle').textContent='โหลดโจทย์ไม่สำเร็จ';}
-})();
+  <main class="stage" id="stage">
+    <canvas id="scene"></canvas>
 
-async function initPy(){
-  try{
-    pyodide=await loadPyodide();
-    await pyodide.runPythonAsync('import sys,io\\nclass _W(io.RawIOBase):\\n def __init__(self,k):\\n  self._k=k\\n def write(self,b):\\n  t=b.decode("utf-8","replace") if isinstance(b,(bytes,bytearray)) else str(b)\\n  import js;js.tW(self._k,t);return len(b)\\n def readable(self):return False\\n def writable(self):return True\\n def seekable(self):return False\\nsys.stdout=io.TextIOWrapper(io.BufferedWriter(_W("out")),line_buffering=True)\\nsys.stderr=io.TextIOWrapper(io.BufferedWriter(_W("err")),line_buffering=True)');
-    document.getElementById('pydot').className='pydot ok';
-    document.getElementById('pytext').textContent='Python 3 พร้อม';
-    document.getElementById('runbtn').disabled=false;
-    tL('i','>>> Python 3 พร้อมแล้ว');
-  }catch(e){document.getElementById('pytext').textContent='โหลดไม่สำเร็จ';tL('e','โหลด Python ไม่สำเร็จ');}
-}
-initPy();
+    <div class="intro-overlay" id="introOverlay">
+      <button class="love-btn" id="loveBtn" aria-label="Love me">
+        <span class="love-halo"></span>
+        <span class="love-ring"></span>
+        <span class="love-ring outer"></span>
+        <span class="love-text">love me</span>
+        <span class="love-sub">tap to bloom</span>
+      </button>
+    </div>
 
-function tL(t,x){var el=document.getElementById('term');if(!el)return;var d=document.createElement('div');d.className=t==='e'?'le':t==='i'?'li':t==='p'?'lp':'lo';d.textContent=x;el.appendChild(d);el.scrollTop=el.scrollHeight;if(t==='o')LRO+=x+'\\n';if(t==='e')LRO+='[ERROR] '+x+'\\n';}
-window.tW=function(k,x){if(!x)return;x.split('\\n').forEach(function(l,i,a){if(i===a.length-1&&l==='')return;tL(k==='err'?'e':'o',l);});};
-function clrT(){document.getElementById('term').innerHTML='';LRO='';}
-window.jsInput=function(p){return new Promise(function(res){inputCb=res;document.getElementById('iprompt').textContent=p||'ใส่ข้อมูล:';document.getElementById('ifield').value='';document.getElementById('iover').style.display='flex';setTimeout(function(){document.getElementById('ifield').focus();},40);});};
-function okI(){var v=document.getElementById('ifield').value;document.getElementById('iover').style.display='none';tL('p','>>> '+v);if(inputCb){inputCb(v);inputCb=null;}}
-function cxI(){document.getElementById('iover').style.display='none';if(inputCb){inputCb('');inputCb=null;}}
+    <div class="bloom-footer" id="bloomFooter">
+      <div class="bloom-caption">love me</div>
+      <button class="replay-btn" id="replayBtn">bloom again</button>
+    </div>
+  </main>
 
-function sh(arr){for(var i=arr.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=arr[i];arr[i]=arr[j];arr[j]=t;}return arr;}
-function loadAll(data){
-  var ps=data.puzzles||[data];
-  ALL_PUZZLES=sh(ps.slice());
-  QS=ALL_PUZZLES.map(function(){return{cr:null,ro:'',dr:false,ab:null,sb:null};});
-  renderNav();loadQ(0);
-}
-function renderNav(){
-  var nav=document.getElementById('qnav');
-  if(!ALL_PUZZLES||ALL_PUZZLES.length<=1){nav.style.display='none';return;}
-  nav.style.display='flex';
-  nav.innerHTML='<span class="qnav-lbl">ข้อ:<\/span>';
-  ALL_PUZZLES.forEach(function(p,i){
-    var b=document.createElement('button');
-    b.className='qbtn'+(i===CQ?' aq':'')+(QS[i].cr===true||QS[i].rs?' dq':QS[i].cr===false?' wq':'');
-    b.textContent=(i+1)+'. '+p.title.slice(0,14);
-    b.onclick=function(){saveQS();loadQ(i);};
-    nav.appendChild(b);
-  });
-}
-function saveQS(){
-  if(!ALL_PUZZLES)return;
-  QS[CQ].ab=[...document.getElementById('ans-zone').querySelectorAll('.cblock')].map(function(b){return{rc:b.dataset.rawcode,oi:b.dataset.origIdx};});
-  QS[CQ].sb=[...document.getElementById('src-zone').querySelectorAll('.cblock')].map(function(b){return{rc:b.dataset.rawcode,oi:b.dataset.origIdx};});
-  QS[CQ].ro=LRO;
-}
-function loadQ(idx){
-  CQ=idx;var p=ALL_PUZZLES[idx];
-  document.getElementById('qtitle').textContent=p.title;
-  document.getElementById('qdesc').textContent=p.desc||'';
-  document.getElementById('rbox').className='rbox';
-  clrT();
-  var src=document.getElementById('src-zone'),ans=document.getElementById('ans-zone');
-  src.innerHTML='';ans.innerHTML='';
-  var st=QS[idx];
-  if(st.ab&&st.ab.length){
-    st.ab.forEach(function(b){ans.appendChild(mCB(b.rc,parseInt(b.oi),(p.nicks||[])[parseInt(b.oi)]||''));});
-    st.sb.forEach(function(b){src.appendChild(mCB(b.rc,parseInt(b.oi),(p.nicks||[])[parseInt(b.oi)]||''));});
-  }else{
-    var items=p.blocks.map(function(c,i){return{c:c,n:(p.nicks||[])[i]||'',i:i};});
-    sh(items).forEach(function(it){src.appendChild(mCB(it.c,it.i,it.n));});
-  }
-  if(st.cr===true){document.getElementById('rbox').className='rbox ok';document.getElementById('rbox').textContent='🎉 ถูกต้อง!';}
-  else if(st.cr===false){document.getElementById('rbox').className='rbox ng';document.getElementById('rbox').textContent='❌ ยังไม่ถูกต้อง';}
-  if(st.ro){LRO=st.ro;st.ro.split('\\n').filter(Boolean).forEach(function(l){var d=document.createElement('div');d.className='lo';d.textContent=l;document.getElementById('term').appendChild(d);});}
-  else tL('i','>>> ข้อ '+(idx+1)+': '+p.title+' — เรียงโค้ดแล้วกด ▶');
-  renderNav();
-}
-function esc2(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function mCB(code,oi,nick){
-  var div=document.createElement('div');div.className='cblock';div.draggable=true;
-  div.dataset.origIdx=oi;div.dataset.indent=0;div.dataset.rawcode=code;
-  var hn=nick&&nick.trim();
-  div.innerHTML='<span class="grip">⠿⠿<\/span><div class="bdisp">'+(hn?'<span class="bnick">📦 '+esc2(nick)+'<\/span>':'')+'<span class="bcode">'+esc2(code)+'<\/span>'+(hn?'<span class="btog" onclick="tog(this)">▸ ดูโค้ด<\/span>':'')+'<\/div><div class="ictl"><button class="ibtn" onclick="ci(this,-1)">←<\/button><span class="ilvl">0<\/span><button class="ibtn" onclick="ci(this,1)">→<\/button><\/div>';
-  if(hn)div.querySelector('.bcode').style.display='none';
-  div.addEventListener('dragstart',function(){dragEl=div;setTimeout(function(){div.classList.add('dragging');},0);});
-  div.addEventListener('dragend',function(){div.classList.remove('dragging');});
-  return div;
-}
-function tog(el){var c=el.parentElement.querySelector('.bcode');var h=c.style.display==='none';c.style.display=h?'block':'none';el.textContent=h?'▾ ซ่อนโค้ด':'▸ ดูโค้ด';}
-function ci(btn,d){var b=btn.closest('.cblock');var lv=Math.max(0,Math.min(6,parseInt(b.dataset.indent||0)+d));b.dataset.indent=lv;btn.parentElement.querySelector('.ilvl').textContent=lv;var raw=b.dataset.rawcode.replace(/^ +/,'');var ind='    '.repeat(lv)+raw;b.dataset.rawcode=ind;b.querySelector('.bcode').textContent=ind;}
-function dO(e){e.preventDefault();e.currentTarget.classList.add('over');}
-function dL(e){e.currentTarget.classList.remove('over');}
-function dDrop(e,z){e.preventDefault();e.currentTarget.classList.remove('over');if(!dragEl)return;var t=document.getElementById(z==='a'?'ans-zone':'src-zone');var af=dAf(t,e.clientY);if(af)t.insertBefore(dragEl,af);else t.appendChild(dragEl);dragEl=null;}
-function dAf(c,y){return[...c.querySelectorAll('.cblock:not(.dragging)')].reduce(function(cl,ch){var b=ch.getBoundingClientRect();var o=y-b.top-b.height/2;return(o<0&&o>cl.offset)?{offset:o,element:ch}:cl;},{offset:-Infinity}).element;}
-function checkAns(){
-  if(!ALL_PUZZLES)return;
-  var p=ALL_PUZZLES[CQ];
-  var placed=[...document.getElementById('ans-zone').querySelectorAll('.cblock')];
-  if(!placed.length){alert('กรุณาลากโค้ดมาเรียงก่อน');return;}
-  var so=placed.map(function(b){return parseInt(b.dataset.origIdx);});
-  var ok=JSON.stringify(so)===JSON.stringify(p.answerOrder);
-  QS[CQ].cr=ok;
-  var rb=document.getElementById('rbox');
-  if(ok){rb.className='rbox ok';rb.textContent='🎉 ถูกต้อง!';}
-  else{rb.className='rbox ng';rb.textContent='❌ ยังไม่ถูกต้อง — ลำดับ: ['+so.map(function(i){return i+1;}).join(',')+']';}
-  renderNav();
-}
-function resetQ(){if(!ALL_PUZZLES)return;QS[CQ]={cr:null,ro:'',dr:false,ab:null,sb:null,rs:false};loadQ(CQ);}
+  <script>
+    (() => {
+      const stage = document.getElementById('stage');
+      const canvas = document.getElementById('scene');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      const introOverlay = document.getElementById('introOverlay');
+      const loveBtn = document.getElementById('loveBtn');
+      const bloomFooter = document.getElementById('bloomFooter');
+      const replayBtn = document.getElementById('replayBtn');
 
-async function runCode(){
-  if(!pyodide){tL('e','Python ยังไม่พร้อม');return;}
-  var cbs=[...document.getElementById('ans-zone').querySelectorAll('.cblock')];
-  if(!cbs.length){tL('e','กรุณาลากโค้ดมาเรียงก่อน');return;}
-  var lines=cbs.map(function(b){return b.dataset.rawcode||b.querySelector('.bcode').textContent;});
-  var code=lines.join('\\n');
-  clrT();
-  tL('i','--- โค้ดที่รัน ---');
-  lines.forEach(function(l){tL('p',l);});
-  tL('i','--- ผลลัพธ์ ---');
-  var btn=document.getElementById('runbtn');btn.disabled=true;
-  document.getElementById('ri').textContent='⏳';document.getElementById('rl').textContent='กำลังรัน…';
-  try{
-    await pyodide.runPythonAsync('import builtins,js,sys\\nasync def _ai(p=""):\\n sys.stdout.flush()\\n r=await js.jsInput(str(p))\\n return str(r)\\nbuiltins.input=_ai');
-    var ind=code.split('\\n').map(function(l){return '    '+l;}).join('\\n');
-    var w='import asyncio\\nasync def __um__():\\n'+ind+'\\nawait __um__()';
-    await pyodide.runPythonAsync(w);
-    tL('i','--- จบการทำงาน ✓ ---');
-    QS[CQ].dr=true;QS[CQ].ro=LRO;
-    if(!QS[CQ].rs){QS[CQ].rs=true;var ms=ALL_PUZZLES[CQ].maxScore||10;tL('i','🎯 รันสำเร็จ! ได้รับ '+ms+' คะแนน');}
-    renderNav();
-  }catch(err){
-    var msg=String(err.message||err);
-    var cl=msg.split('\\n').filter(function(l){return!l.includes('pyodide')&&!l.includes('__um__')&&!l.trim().startsWith('await ');}).join('\\n').trim();
-    tL('e','❌ '+(cl||msg));
-  }
-  btn.disabled=false;document.getElementById('ri').textContent='▶';document.getElementById('rl').textContent='รันโค้ด';
-}
+      // Logical reference space: 540 x 960 (exact 9:16)
+      const REF_W = 540;
+      const REF_H = 960;
+      let width = REF_W;
+      let height = REF_H;
+      let dpr = 1;
+      let scaleFactor = 1;
 
-function exportWork(){
-  var name=document.getElementById('sname').value.trim();
-  if(!name){alert('กรุณากรอกชื่อก่อน Export');return;}
-  if(!ALL_PUZZLES){alert('ยังไม่มีโจทย์');return;}
-  saveQS();
-  var results=ALL_PUZZLES.map(function(p,i){
-    var st=QS[i];
-    var ab=st.ab||[];
-    var so=ab.map(function(b){return parseInt(b.oi);});
-    var fc=ab.map(function(b){return b.rc||'';}).join('\\n');
-    return{puzzleTitle:p.title,puzzleIdx:i,answerOrder:so,correctOrder:p.answerOrder,isCorrect:st.cr,didRun:st.dr,runScored:st.rs||false,maxScore:p.maxScore||10,runOutput:(st.ro||'').slice(0,2000),finalCode:fc,puzzleData:p};
-  });
-  var payload={studentName:name,submittedAt:new Date().toISOString(),results:results};
-  var enc=btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-  var prev=results.map(function(r,i){return'=== ข้อ '+(i+1)+': '+r.puzzleTitle+' '+(r.isCorrect===true?'✓':r.isCorrect===false?'✗':'?')+' ===\\n'+(r.finalCode||'(ยังไม่ได้เรียง)');}).join('\\n\\n');
-  function e2(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-  var html='<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>งานของ '+e2(name)+'<\/title><meta name="pypuzzle-submission" content="'+enc+'"><\/head><body style="font-family:monospace;background:#07090f;color:#dde4ff;padding:20px"><h2 style="color:#00e5b0">📄 งาน PyPuzzle — '+e2(name)+'<\/h2><p style="color:#5a6494;font-size:12px;margin:6px 0 14px">ส่งเมื่อ: '+new Date().toLocaleString('th-TH')+'<\/p><pre style="background:#060810;padding:14px;border-radius:8px;border:1px solid #2a3252;font-size:13px;overflow-x:auto;line-height:1.6">'+e2(prev)+'<\/pre><\/body><\/html>';
-  var a=document.createElement('a');a.href='data:text/html;charset=utf-8,'+encodeURIComponent(html);a.download='งาน_'+name.replace(/\\s+/g,'_')+'_PyPuzzle.html';a.click();
-  alert('✅ ส่งงานสำเร็จ! ส่งไฟล์นี้ให้ครูตรวจได้เลย');
-}
-<\/script>
-<\/body>
-<\/html>`;
-}
+      // Animation State Machine
+      // 'idle' -> 'swirl' -> 'bloom' -> 'full'
+      let phase = 'idle';
+      let phaseTime = 0;
+      let totalTime = 0;
+      let bloomProgress = 0;
+      let globalGlow = 0;
 
-/* ══════════════════════ UTILS ══════════════════════ */
-function esc(s) {
-  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-function downloadHTML(content, filename) {
-  const a = document.createElement('a');
-  a.href = 'data:text/html;charset=utf-8,' + encodeURIComponent(content);
-  a.download = filename; a.click();
-}
+      // Interactive gentle 3D tilt (mouse / touch)
+      let targetTiltX = 0;
+      let targetTiltY = 0;
+      let tiltX = 0;
+      let tiltY = 0;
 
-/* ══════════════════════ INIT SAMPLE ══════════════════════ */
-// Pre-load 2 sample puzzles
-puzzleBank = [
-  {
-    title: 'ข้อ 1: รับค่าและคำนวณ',
-    desc: 'เรียงโค้ดให้โปรแกรมรับค่าสองจำนวน แล้วแสดงผลรวม',
-    blocks: [
-      '# 1. รับค่าจากคีย์บอร์ดและเปลี่ยนเป็นตัวเลข (int)',
-      'x = int(input("ใส่ตัวเลขตัวที่ 1: "))',
-      'y = int(input("ใส่ตัวเลขตัวที่ 2: "))',
-      '# 2. นำข้อมูลมาคำนวณ (ประมวลผล)',
-      'result = x + y',
-      '# 3. แสดงผลลัพธ์',
-      'print("ผลรวมของสองจำนวนคือ:", result)',
-    ],
-    nicks: ['คอมเมนต์ขั้น 1','รับค่า x','รับค่า y','คอมเมนต์ขั้น 2','คำนวณ','คอมเมนต์ขั้น 3','แสดงผล'],
-    answerOrder: [0,1,2,3,4,5,6],
-    maxScore: 10,
-  },
-  {
-    title: 'ข้อ 2: ผลรวม 1 ถึง 10',
-    desc: 'เรียงบล็อกโค้ดให้ถูกต้อง เพื่อให้โปรแกรมแสดงผลรวมของเลข 1 ถึง 10',
-    blocks: [
-      'total = 0',
-      'for i in range(1, 11):',
-      '    total += i',
-      'print("ผลรวม =", total)',
-    ],
-    nicks: ['เริ่มต้นตัวแปร','วนลูป','บวกสะสม','แสดงผล'],
-    answerOrder: [0,1,2,3],
-    maxScore: 10,
-  }
-];
-renderPuzzleList();
-</script>
+      // Shockwave rings & sparkles
+      const shockwaves = [];
+      const sparkles = [];
+      const bgMotes = [];
+      const particles = [];
+      const drawOrder = [];
+
+      // Timing constants (seconds)
+      const SWIRL_DURATION = 4.8;
+      const PAUSE_BEFORE_BLOOM = 0.55;
+      const BLOOM_DURATION = 5.2;
+      let bloomElapsed = 0;
+
+      // Math helpers
+      const TAU = Math.PI * 2;
+      const GOLDEN_ANGLE = 2.399963229728653; // ~137.507764 deg
+      const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smoothstep = (e0, e1, x) => {
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+      const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+      const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const easeInOutQuint = (t) => (t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2);
+
+      // Deterministic pseudo-random helper for balanced artistic layout
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const rand = mulberry32(20260214);
+
+      // ============================================================
+      // 1. Pre-rendered "love me" Word Sprite Atlas (Locked 60 FPS)
+      // ============================================================
+      const ROSE_PALETTE = [
+        // 0..8: Deep velvet wine -> ruby -> crimson -> glowing blush -> champagne highlight
+        { fill: '#4f061b', glow: 'rgba(120, 8, 40, 0.35)' },   // 0: deepest core shadow
+        { fill: '#750b28', glow: 'rgba(160, 14, 52, 0.40)' },  // 1: dark velvet burgundy
+        { fill: '#9c1035', glow: 'rgba(200, 18, 68, 0.45)' },  // 2: rich crimson shadow
+        { fill: '#c41645', glow: 'rgba(235, 28, 86, 0.50)' },  // 3: classic ruby rose
+        { fill: '#e02458', glow: 'rgba(255, 48, 108, 0.55)' }, // 4: vivid velvet rose
+        { fill: '#f44374', glow: 'rgba(255, 80, 132, 0.62)' }, // 5: radiant rose pink
+        { fill: '#ff7098', glow: 'rgba(255, 120, 160, 0.68)' },// 6: sunlit petal edge
+        { fill: '#ffa4be', glow: 'rgba(255, 166, 194, 0.78)' },// 7: luminous blush rim
+        { fill: '#ffdbe6', glow: 'rgba(255, 214, 228, 0.90)' },// 8: pearl-champagne highlight
+        // 9..13: Botanical stem, sepals & leaves
+        { fill: '#153b28', glow: 'rgba(24, 84, 52, 0.35)' },   // 9: deep pine stem shadow
+        { fill: '#1f5439', glow: 'rgba(38, 118, 76, 0.40)' },  // 10: dark rose leaf
+        { fill: '#2c734f', glow: 'rgba(56, 152, 100, 0.45)' }, // 11: emerald leaf body
+        { fill: '#3f9468', glow: 'rgba(84, 188, 132, 0.52)' }, // 12: sunlit sage highlight
+        { fill: '#6bc295', glow: 'rgba(130, 224, 174, 0.60)' },// 13: dew-lit leaf tip
+        // 14..15: Romantic golden-rose stardust whispers
+        { fill: '#ffd7b8', glow: 'rgba(255, 198, 152, 0.85)' },// 14: warm rose-gold spark
+        { fill: '#ff9ebb', glow: 'rgba(255, 136, 174, 0.82)' } // 15: soft whisper pink
+      ];
+
+      let wordSprites = [];
+
+      function buildWordSprites() {
+        wordSprites = ROSE_PALETTE.map((tone, idx) => {
+          const c = document.createElement('canvas');
+          const cw = 128;
+          const ch = 44;
+          c.width = cw;
+          c.height = ch;
+          const g = c.getContext('2d');
+          g.clearRect(0, 0, cw, ch);
+
+          const isHighlight = idx === 7 || idx === 8 || idx >= 14;
+          g.font = isHighlight
+            ? 'italic 600 22px "Cormorant Garamond", Georgia, serif'
+            : 'italic 500 21px "Cormorant Garamond", Georgia, serif';
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+
+          g.shadowColor = tone.glow;
+          g.shadowBlur = isHighlight ? 10 : 5;
+          g.fillStyle = tone.fill;
+          g.fillText('love me', cw / 2, ch / 2 + 1);
+
+          // Crisp core stroke/fill pass for sharp readability at small sizes
+          g.shadowBlur = 0;
+          g.fillText('love me', cw / 2, ch / 2 + 1);
+          return c;
+        });
+      }
+
+      // ============================================================
+      // 2. 3D Mathematical Rose & Botanical Geometry
+      // ============================================================
+
+      // Evaluates a single 3D point on petal k for given (u, v) and global bloom [0..1]
+      function evalPetalPoint(p, bloom, out) {
+        const tk = p.tk; // 0 (innermost) -> 1 (outermost)
+        const u = p.u;   // -1 .. 1 across width
+        const v = p.v;   // 0 (base) .. 1 (rim)
+
+        // Outer petals start opening earlier, inner spiral follows in a wave
+        const openStart = (1 - tk) * 0.42;
+        const localBloom = smoothstep(openStart, openStart + 0.62, bloom * 1.04);
+
+        // Gentle breathing wave when fully bloomed
+        const breathe = bloom > 0.85 ? Math.sin(totalTime * 1.35 + tk * 3.8 + p.petalIndex * 0.5) * 0.028 * (bloom - 0.85) / 0.15 : 0;
+        const b = clamp(localBloom + breathe, 0, 1.08);
+
+        // Petal base radius & length (calibrated for tight teardrop bud -> lush 380px full bloom)
+        const rBase = 6 + 18 * Math.pow(tk, 1.15);
+        const length = 64 + 86 * Math.pow(tk, 0.8);
+
+        // Broad rounded rose-petal shoulder profile
+        const vEff = v * (1 - 0.145 * u * u);
+        const widthProfile = Math.pow(Math.sin(Math.PI * (0.04 + 0.91 * v)), 0.52) * (0.34 + 0.66 * Math.pow(v, 0.36));
+
+        // Angular half-width around the rose center (inner petals wrap tighter, outer petals flare wider)
+        const halfSpan = (1.18 - 0.48 * tk) * widthProfile * (0.88 + 0.24 * b);
+
+        // Opening inclination angle from vertical +Y axis
+        const phiBud = 0.08 + 0.28 * Math.pow(tk, 1.2);
+        const phiOpen = 0.14 + 0.96 * Math.pow(tk, 0.88);
+        const phi = lerp(phiBud, phiOpen, b);
+
+        // Curve along petal spine:
+        // - In bud (b=0): tips tuck gently INWARD to form a classic pointed teardrop rosebud
+        // - In bloom (b=1): upper edges reflex & curl gracefully OUTWARD without collapsing down
+        const inwardCup = (1 - b) * (0.28 + 0.16 * (1 - tk)) * v * v;
+        const outwardCurl = b * Math.pow(tk, 0.7) * 0.42 * Math.pow(v, 2.8);
+        const beta = phi * (0.42 + 0.58 * v) + outwardCurl - inwardCup;
+
+        // Transverse cupping so each petal forms a genuine 3D shell
+        const cupBelly = (1 - u * u) * (9 + 13 * tk) * Math.sin(Math.PI * v) * (0.6 + 0.4 * (1 - b * 0.25));
+        const rimLipFlare = b * tk * 16 * Math.pow(v, 3.0) * (1 - 0.45 * u * u);
+
+        const r = rBase + length * vEff * Math.sin(beta) + cupBelly + rimLipFlare;
+        const yAttach = -18 * Math.pow(tk, 1.3) + 14 * (1 - tk);
+        const rimDroop = b * Math.pow(tk, 1.1) * 14 * Math.pow(v, 3.2);
+        const y = yAttach + length * vEff * Math.cos(beta) - rimDroop;
+
+        // Slight natural wave ripple on outer rims
+        const ripple = Math.sin(u * Math.PI * 1.5 + p.petalIndex) * 3.0 * v * v * tk * b;
+        const theta = p.baseAngle + u * halfSpan;
+
+        out.x = (r + ripple) * Math.cos(theta);
+        out.y = y + 36; // Shift rose head gracefully into upper-center of 9:16 frame
+        out.z = (r + ripple) * Math.sin(theta);
+
+        // Tangent orientation for aligning "love me" along the silk curve of the petal
+        out.tangent = theta + Math.PI * 0.5 + u * 0.28;
+        out.localBloom = b;
+      }
+
+      // Evaluates botanical parts: stem, sepals, and 2 compound rose leaf sprigs
+      function evalBotanicalPoint(p, bloom, out) {
+        const sway = Math.sin(totalTime * 1.05 + p.s * 2.2) * (3.5 * p.s) * (0.35 + 0.65 * bloom);
+
+        if (p.kind === 'stem') {
+          const s = p.s; // 0 (top receptacle) -> 1 (bottom tip)
+          const stemLen = 345;
+          const xCurve = Math.sin(s * 2.55) * 16 + Math.sin(s * 5.2) * 2.2 + sway;
+          const zCurve = Math.cos(s * 2.1) * 7 - 7;
+          const radius = lerp(8.5, 4.2, Math.pow(s, 0.7)) * (0.65 + 0.35 * p.radial);
+          out.x = xCurve + Math.cos(p.ang) * radius;
+          out.y = 14 - s * stemLen;
+          out.z = zCurve + Math.sin(p.ang) * radius;
+          out.tangent = Math.PI * 0.5 + Math.cos(s * 2.55) * 0.14;
+          return;
+        }
+
+        if (p.kind === 'sepal') {
+          // 5 graceful green sepals under the bud that flare open as the rose blooms
+          const v = p.v;
+          const u = p.u;
+          const b = smoothstep(0.05, 0.85, bloom);
+          const angle = p.baseAngle;
+          const width = (1 - v) * Math.sin(Math.PI * Math.pow(v, 0.65)) * 16;
+          const flare = lerp(0.32, 1.52, b);
+          const len = 56;
+          const r = 12 + len * v * Math.sin(flare + v * 0.45 * b);
+          const y = 16 + len * v * Math.cos(flare + v * 0.6 * b) - 18 * v * v * b;
+
+          const cosA = Math.cos(angle);
+          const sinA = Math.sin(angle);
+          out.x = r * cosA - u * width * sinA;
+          out.y = y;
+          out.z = r * sinA + u * width * cosA;
+          out.tangent = angle;
+          return;
+        }
+
+        if (p.kind === 'leaf') {
+          // Curved rose leaflets branching left & right off the stem
+          const side = p.side; // -1 or +1
+          const b = smoothstep(0.12, 0.95, bloom);
+          const attachS = p.attachS;
+          const stemX = Math.sin(attachS * 2.55) * 16 + sway * attachS;
+          const stemY = 14 - attachS * 345;
+          const stemZ = Math.cos(attachS * 2.1) * 7 - 7;
+
+          const v = p.v; // 0 (base) -> 1 (pointed tip)
+          const u = p.u; // -1 .. 1 width
+          const leafLen = p.leafLen * (0.72 + 0.28 * b);
+          const leafW = p.leafW * Math.sin(Math.PI * Math.pow(v, 0.72)) * (1 - 0.18 * v);
+
+          // Leaf pitch opens gently outward during bloom
+          const pitch = p.pitch + side * (0.14 * b);
+          const droop = -18 * v * v * (0.5 + 0.5 * b);
+          const lx = side * (p.petiole + v * leafLen) * Math.cos(pitch);
+          const ly = (p.petiole + v * leafLen) * Math.sin(pitch) + droop + u * leafW * 0.45;
+          const lz = p.zBias + u * leafW * 0.88 + Math.sin(v * Math.PI) * 10 * side;
+
+          out.x = stemX + lx;
+          out.y = stemY + ly;
+          out.z = stemZ + lz;
+          out.tangent = side * 0.42;
+          return;
+        }
+      }
+
+      // ============================================================
+      // 3. Generate ~2,850 "love me" Words
+      // ============================================================
+      function createRoseParticles() {
+        particles.length = 0;
+        drawOrder.length = 0;
+
+        // A. Rose Petals: 34 layered petals (~2,200 words)
+        const PETAL_COUNT = 34;
+        for (let k = 0; k < PETAL_COUNT; k++) {
+          const tk = k / (PETAL_COUNT - 1);
+          const baseAngle = k * GOLDEN_ANGLE + (rand() - 0.5) * 0.08;
+
+          // Inner petals denser & compact; outer petals lush with crisp highlighted rims
+          const bodyCount = Math.round(lerp(28, 52, Math.pow(tk, 0.7)));
+          const rimCount = Math.round(lerp(12, 24, Math.pow(tk, 0.75)));
+
+          // 1) Petal Body words
+          for (let i = 0; i < bodyCount; i++) {
+            const u = (rand() * 2 - 1) * 0.96;
+            const v = 0.08 + Math.pow(rand(), 0.76) * 0.84;
+
+            // Color index from velvet dark inside -> radiant ruby/pink toward edge
+            const shadeScore = tk * 0.46 + v * 0.54 + (Math.abs(u) * 0.08) + (rand() - 0.5) * 0.14;
+            let spriteIdx = Math.floor(clamp(shadeScore, 0, 0.99) * 7.2);
+            spriteIdx = clamp(spriteIdx, 0, 6);
+
+            addWordParticle({
+              kind: 'petal',
+              petalIndex: k,
+              tk,
+              baseAngle,
+              u,
+              v,
+              isRim: false,
+              spriteIdx,
+              scale: lerp(0.27, 0.44, tk * 0.55 + v * 0.45) * (0.88 + rand() * 0.24),
+              alphaBase: lerp(0.56, 0.92, v * 0.65 + tk * 0.35),
+              launchDelay: rand() * 0.72 + (1 - tk) * 0.25,
+              settleTime: 2.75 + tk * 0.65 + rand() * 0.38
+            });
+          }
+
+          // 2) Luminous Petal Rim words (defines every curved rose petal edge!)
+          for (let i = 0; i < rimCount; i++) {
+            const frac = rimCount > 1 ? (i / (rimCount - 1)) * 2 - 1 : 0;
+            const u = clamp(frac * 0.94 + (rand() - 0.5) * 0.08, -0.98, 0.98);
+            const v = 0.88 + rand() * 0.12;
+
+            // Brightest blush/pearl highlights along the upper petal lip
+            const centerLip = 1 - Math.abs(u);
+            let spriteIdx = 6;
+            if (centerLip > 0.35 && tk > 0.22) spriteIdx = 7;
+            if (centerLip > 0.62 && tk > 0.42 && rand() > 0.35) spriteIdx = 8;
+            if (tk < 0.18) spriteIdx = 5;
+
+            addWordParticle({
+              kind: 'petal',
+              petalIndex: k,
+              tk,
+              baseAngle,
+              u,
+              v,
+              isRim: true,
+              spriteIdx,
+              scale: lerp(0.28, 0.42, tk) * (0.9 + rand() * 0.2),
+              alphaBase: lerp(0.8, 0.99, tk * 0.5 + centerLip * 0.5),
+              launchDelay: rand() * 0.68 + (1 - tk) * 0.24,
+              settleTime: 2.8 + tk * 0.62 + rand() * 0.38
+            });
+          }
+        }
+
+        // B. 5 Green Sepals beneath the rose head (~105 words)
+        const SEPAL_COUNT = 5;
+        for (let s = 0; s < SEPAL_COUNT; s++) {
+          const baseAngle = (s / SEPAL_COUNT) * TAU + 0.35;
+          for (let i = 0; i < 21; i++) {
+            const v = 0.08 + (i / 21) * 0.92;
+            const u = (rand() * 2 - 1) * 0.88;
+            const spriteIdx = v > 0.7 ? 12 : v > 0.35 ? 11 : 10;
+            addWordParticle({
+              kind: 'sepal',
+              baseAngle,
+              u,
+              v,
+              s: 0,
+              spriteIdx,
+              scale: lerp(0.25, 0.33, 1 - v * 0.4),
+              alphaBase: 0.82,
+              launchDelay: rand() * 0.7,
+              settleTime: 2.5 + rand() * 0.8
+            });
+          }
+        }
+
+        // C. Graceful Curved Stem (~185 words)
+        const STEM_WORDS = 185;
+        for (let i = 0; i < STEM_WORDS; i++) {
+          const s = i / (STEM_WORDS - 1);
+          const ang = rand() * TAU;
+          const radial = rand();
+          const spriteIdx = ang > 0 && ang < Math.PI ? (rand() > 0.45 ? 11 : 12) : (rand() > 0.5 ? 9 : 10);
+          addWordParticle({
+            kind: 'stem',
+            s,
+            ang,
+            radial,
+            spriteIdx,
+            scale: lerp(0.32, 0.24, s) * (0.88 + rand() * 0.24),
+            alphaBase: lerp(0.9, 0.52, Math.pow(s, 1.5)),
+            launchDelay: rand() * 0.65,
+            settleTime: 2.3 + s * 0.95 + rand() * 0.55
+          });
+        }
+
+        // D. Two Rose Leaf Sprigs (Left & Right, compound leaflets, ~250 words)
+        const LEAF_CONFIGS = [
+          // Left sprig
+          { side: -1, attachS: 0.36, petiole: 10, leafLen: 88, leafW: 26, pitch: 0.22, zBias: 14, count: 68 },
+          { side: -1, attachS: 0.36, petiole: 6,  leafLen: 52, leafW: 17, pitch: 0.62, zBias: 24, count: 34 },
+          { side: -1, attachS: 0.36, petiole: 8,  leafLen: 50, leafW: 16, pitch: -0.22, zBias: 4, count: 30 },
+          // Right sprig (slightly lower)
+          { side: 1,  attachS: 0.54, petiole: 10, leafLen: 92, leafW: 28, pitch: 0.18, zBias: 18, count: 68 },
+          { side: 1,  attachS: 0.54, petiole: 6,  leafLen: 54, leafW: 18, pitch: 0.58, zBias: 28, count: 34 },
+          { side: 1,  attachS: 0.54, petiole: 8,  leafLen: 48, leafW: 16, pitch: -0.25, zBias: 6, count: 28 }
+        ];
+
+        for (const cfg of LEAF_CONFIGS) {
+          for (let i = 0; i < cfg.count; i++) {
+            const v = 0.06 + Math.pow(rand(), 0.82) * 0.94;
+            const isEdge = i % 4 === 0;
+            const u = isEdge ? (rand() > 0.5 ? 0.88 : -0.88) : (rand() * 2 - 1) * 0.85;
+            let spriteIdx = 10;
+            if (isEdge || v > 0.72) spriteIdx = rand() > 0.4 ? 12 : 13;
+            else if (v > 0.35) spriteIdx = 11;
+
+            addWordParticle({
+              kind: 'leaf',
+              side: cfg.side,
+              attachS: cfg.attachS,
+              petiole: cfg.petiole,
+              leafLen: cfg.leafLen,
+              leafW: cfg.leafW,
+              pitch: cfg.pitch,
+              zBias: cfg.zBias,
+              s: cfg.attachS,
+              u,
+              v,
+              spriteIdx,
+              scale: lerp(0.24, 0.34, Math.sin(v * Math.PI)) * (0.88 + rand() * 0.24),
+              alphaBase: isEdge ? 0.88 : 0.74,
+              launchDelay: rand() * 0.75,
+              settleTime: 2.55 + rand() * 0.95
+            });
+          }
+        }
+
+        // E. Ambient Floating "love me" Whispers orbiting the rose (~110 words)
+        const AMBIENT_COUNT = 110;
+        for (let i = 0; i < AMBIENT_COUNT; i++) {
+          const orbitR = 125 + rand() * 145;
+          const orbitY = (rand() - 0.45) * 560;
+          const orbitAngle = rand() * TAU;
+          const orbitSpeed = (rand() > 0.5 ? 1 : -1) * (0.14 + rand() * 0.26);
+          addWordParticle({
+            kind: 'ambient',
+            orbitR,
+            orbitY,
+            orbitAngle,
+            orbitSpeed,
+            bobPhase: rand() * TAU,
+            spriteIdx: rand() > 0.42 ? 15 : 14,
+            scale: 0.22 + rand() * 0.22,
+            alphaBase: 0.22 + rand() * 0.36,
+            launchDelay: rand() * 0.8,
+            settleTime: 2.8 + rand() * 0.9
+          });
+        }
+
+        for (let i = 0; i < particles.length; i++) {
+          drawOrder.push(i);
+        }
+      }
+
+      function addWordParticle(props) {
+        // Swirl trajectory parameters so every word dances in a sweeping 3D vortex
+        const swirlDir = 1; // unified dramatic vortex rotation
+        const turns = 2.4 + rand() * 2.4; // 2.4 to 4.8 full revolutions around center
+        const swirlStartAngle = rand() * TAU;
+        const swirlMaxRadius = 115 + rand() * 195;
+        const swirlYOffset = (rand() - 0.5) * 440;
+        const burstX = (rand() - 0.5) * 140;
+        const burstY = -53 + (rand() - 0.5) * 48;
+
+        particles.push({
+          ...props,
+          swirlDir,
+          turns,
+          swirlStartAngle,
+          swirlMaxRadius,
+          swirlYOffset,
+          burstX,
+          burstY,
+          // Runtime projected values
+          x: 0,
+          y: 0,
+          z: 0,
+          sx: 0,
+          sy: 0,
+          zCam: 0,
+          projScale: 1,
+          rot: 0,
+          alpha: 0
+        });
+      }
+
+      // ============================================================
+      // 4. Background Romantic Dust Motes & Bloom Sparkles
+      // ============================================================
+      function initBgMotes() {
+        bgMotes.length = 0;
+        for (let i = 0; i < 65; i++) {
+          bgMotes.push({
+            x: Math.random() * REF_W,
+            y: Math.random() * REF_H,
+            r: 0.8 + Math.random() * 2.1,
+            vx: (Math.random() - 0.5) * 9,
+            vy: -5 - Math.random() * 14,
+            alpha: 0.12 + Math.random() * 0.4,
+            phase: Math.random() * TAU,
+            warm: Math.random() > 0.35
+          });
+        }
+      }
+
+      function spawnBloomSparkles(count, originX, originY, spread = 90) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * TAU;
+          const spd = 14 + Math.random() * 56;
+          sparkles.push({
+            x: originX + (Math.random() - 0.5) * spread,
+            y: originY + (Math.random() - 0.5) * spread * 0.7,
+            vx: Math.cos(ang) * spd * 0.6,
+            vy: Math.sin(ang) * spd * 0.5 - 22 - Math.random() * 28,
+            life: 0,
+            maxLife: 1.4 + Math.random() * 2.2,
+            size: 1.2 + Math.random() * 2.8,
+            hue: Math.random() > 0.35 ? '#ffb5cc' : '#ffe3b8'
+          });
+        }
+      }
+
+      function spawnShockwave(x, y, maxR, color) {
+        shockwaves.push({
+          x,
+          y,
+          r: 12,
+          maxR,
+          life: 0,
+          maxLife: 1.35,
+          color
+        });
+      }
+
+      // ============================================================
+      // 5. Resize & HiDPI Handling
+      // ============================================================
+      function resize() {
+        const rect = stage.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = rect.width;
+        height = rect.height;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        scaleFactor = Math.min(width / REF_W, height / REF_H);
+      }
+
+      // ============================================================
+      // 6. Update & Render Frame
+      // ============================================================
+      const tmpTarget = { x: 0, y: 0, z: 0, tangent: 0, localBloom: 0 };
+      let sparkleTimer = 0;
+
+      function update(dt) {
+        totalTime += dt;
+
+        // Smooth interactive 3D parallax tilt
+        tiltX = lerp(tiltX, targetTiltX, Math.min(1, dt * 4.5));
+        tiltY = lerp(tiltY, targetTiltY, Math.min(1, dt * 4.5));
+
+        // Update background dust motes
+        for (let i = 0; i < bgMotes.length; i++) {
+          const m = bgMotes[i];
+          m.x += m.vx * dt + Math.sin(totalTime * 0.7 + m.phase) * 5 * dt;
+          m.y += m.vy * dt;
+          if (m.y < -15) {
+            m.y = REF_H + 15;
+            m.x = Math.random() * REF_W;
+          }
+          if (m.x < -15) m.x = REF_W + 15;
+          if (m.x > REF_W + 15) m.x = -15;
+        }
+
+        // Update shockwaves
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.life += dt;
+          if (sw.life >= sw.maxLife) {
+            shockwaves.splice(i, 1);
+          }
+        }
+
+        // Update floating sparkles
+        for (let i = sparkles.length - 1; i >= 0; i--) {
+          const sp = sparkles[i];
+          sp.life += dt;
+          if (sp.life >= sp.maxLife) {
+            sparkles.splice(i, 1);
+            continue;
+          }
+          sp.x += sp.vx * dt + Math.sin(totalTime * 2.5 + i) * 10 * dt;
+          sp.y += sp.vy * dt;
+          sp.vx *= 0.985;
+          sp.vy *= 0.99;
+        }
+
+        if (phase === 'idle') {
+          globalGlow = lerp(globalGlow, 0.22, dt * 2);
+          return;
+        }
+
+        phaseTime += dt;
+
+        if (phase === 'swirl') {
+          bloomProgress = 0;
+          const swirlRatio = clamp(phaseTime / SWIRL_DURATION, 0, 1);
+          globalGlow = lerp(0.25, 0.62, easeOutCubic(swirlRatio));
+
+          // Emit delicate swirling sparks during formation
+          sparkleTimer += dt;
+          if (sparkleTimer > 0.055 && swirlRatio < 0.92) {
+            sparkleTimer = 0;
+            const ang = totalTime * 4.2;
+            const rad = lerp(175, 45, swirlRatio);
+            spawnBloomSparkles(2, REF_W * 0.5 + Math.cos(ang) * rad, REF_H * 0.44 + Math.sin(ang) * rad * 0.5, 24);
+          }
+
+          if (phaseTime >= SWIRL_DURATION + PAUSE_BEFORE_BLOOM) {
+            phase = 'bloom';
+            phaseTime = 0;
+            bloomElapsed = 0;
+            // Magical pulse when the rosebud begins to bloom!
+            spawnShockwave(REF_W * 0.5, REF_H * 0.38, 250, 'rgba(255, 138, 178, 0.45)');
+            spawnBloomSparkles(28, REF_W * 0.5, REF_H * 0.39, 75);
+          }
+        } else if (phase === 'bloom') {
+          bloomElapsed += dt;
+          const t = clamp(phaseTime / BLOOM_DURATION, 0, 1);
+          // Smooth organic floral unfolding curve
+          bloomProgress = easeInOutCubic(t);
+          globalGlow = lerp(0.62, 1.0, easeOutCubic(t));
+
+          // Magical rising golden-rose pollen sparkles while blooming
+          sparkleTimer += dt;
+          if (sparkleTimer > 0.08) {
+            sparkleTimer = 0;
+            spawnBloomSparkles(2, REF_W * 0.5, REF_H * 0.38, 125 * (0.4 + 0.6 * bloomProgress));
+          }
+
+          if (t >= 1) {
+            phase = 'full';
+            phaseTime = 0;
+            bloomFooter.classList.add('visible');
+          }
+        } else if (phase === 'full') {
+          bloomElapsed += dt;
+          bloomProgress = 1;
+          globalGlow = 0.94 + Math.sin(totalTime * 1.4) * 0.08;
+          sparkleTimer += dt;
+          if (sparkleTimer > 0.22) {
+            sparkleTimer = 0;
+            spawnBloomSparkles(1, REF_W * 0.5, REF_H * 0.37, 170);
+          }
+        }
+
+        // Camera projection setup (100% continuous yaw & pitch across all phases)
+        const autoYaw = phase === 'swirl'
+          ? (1 - easeOutCubic(clamp(phaseTime / SWIRL_DURATION, 0, 1))) * -0.45
+          : Math.sin(bloomElapsed * 0.42) * 0.24 * smoothstep(0, 1.4, bloomElapsed);
+        const yaw = autoYaw + tiltX * 0.48;
+        const pitch = lerp(0.46, 0.62, bloomProgress) + Math.sin(bloomElapsed * 0.31) * 0.035 + tiltY * 0.26;
+
+        const cosY = Math.cos(yaw);
+        const sinY = Math.sin(yaw);
+        const cosP = Math.cos(pitch);
+        const sinP = Math.sin(pitch);
+
+        const fov = 760;
+        const cx = REF_W * 0.5;
+        const cy = REF_H * 0.445;
+
+        // Update all ~2,850 "love me" words
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+
+          // 1) Compute target 3D rose coordinates
+          if (p.kind === 'petal') {
+            evalPetalPoint(p, bloomProgress, tmpTarget);
+          } else if (p.kind === 'ambient') {
+            const ang = p.orbitAngle + totalTime * p.orbitSpeed;
+            const r = p.orbitR * (0.78 + 0.26 * bloomProgress);
+            tmpTarget.x = Math.cos(ang) * r;
+            tmpTarget.y = p.orbitY + Math.sin(totalTime * 0.8 + p.bobPhase) * 20;
+            tmpTarget.z = Math.sin(ang) * r;
+            tmpTarget.tangent = ang + Math.PI * 0.5;
+          } else {
+            evalBotanicalPoint(p, bloomProgress, tmpTarget);
+          }
+
+          let wx = tmpTarget.x;
+          let wy = tmpTarget.y;
+          let wz = tmpTarget.z;
+          let targetRot = 0;
+          if (p.kind === 'stem') {
+            targetRot = 1.57 + Math.sin(p.s * 2.55) * 0.14;
+          } else if (p.kind === 'leaf') {
+            targetRot = p.side * (0.28 + 0.15 * bloomProgress);
+          } else {
+            targetRot = Math.sin(tmpTarget.tangent + yaw) * 0.42;
+          }
+          let rot2D = targetRot;
+          let alpha = p.alphaBase;
+
+          // 2) If in swirl phase, blend from dramatic swirling vortex into exact rosebud target
+          if (phase === 'swirl') {
+            const localT = clamp((phaseTime - p.launchDelay) / p.settleTime, 0, 1);
+
+            if (localT <= 0) {
+              // Waiting to burst out of "love me"
+              p.alpha = 0;
+              p.zCam = -9999;
+              continue;
+            }
+
+            const settleEase = easeInOutQuint(localT);
+            const swirlEnvelope = Math.sin(Math.pow(localT, 0.72) * Math.PI); // expands out into sweeping vortex, then collapses tightly into rose
+
+            // Vortex spiral coordinates
+            const spiralAngle = p.swirlStartAngle + p.swirlDir * p.turns * TAU * (1 - Math.pow(1 - localT, 1.85));
+            const swirlR = p.swirlMaxRadius * swirlEnvelope;
+            const vx = Math.cos(spiralAngle) * swirlR + p.burstX * (1 - localT) * (1 - localT);
+            const vz = Math.sin(spiralAngle) * swirlR;
+            const vy = p.swirlYOffset * swirlEnvelope * 0.8 + p.burstY * (1 - localT);
+
+            wx = lerp(vx, tmpTarget.x, settleEase);
+            wy = lerp(vy, tmpTarget.y, settleEase);
+            wz = lerp(vz, tmpTarget.z, settleEase);
+
+            // Fade in smoothly as words pour out
+            const fadeIn = smoothstep(0, 0.12, localT);
+            alpha = p.alphaBase * fadeIn * lerp(0.95, 1.0, settleEase);
+
+            // Orient along vortex motion while swirling, seamlessly matching targetRot at localT = 1
+            rot2D = lerp(Math.sin(spiralAngle) * 0.65, targetRot, settleEase);
+          } else {
+            // In bloom / full phase: shimmer subtly when bloom begins
+            if (phase === 'bloom' && p.kind === 'petal' && p.isRim) {
+              const shimmer = Math.sin(phaseTime * 3.5 - p.tk * 5) * 0.14;
+              alpha = clamp(p.alphaBase + shimmer, 0.4, 1);
+            }
+          }
+
+          // 3) 3D Camera Transform (Yaw around Y, then Pitch around X)
+          const rx = wx * cosY - wz * sinY;
+          const rz1 = wx * sinY + wz * cosY;
+
+          const ry = wy * cosP - rz1 * sinP;
+          const rz = wy * sinP + rz1 * cosP;
+
+          const persp = fov / (fov - rz);
+          p.sx = cx + rx * persp;
+          p.sy = cy - ry * persp;
+          p.zCam = rz;
+          p.projScale = p.scale * persp;
+          p.rot = rot2D;
+
+          // Depth atmospheric shading for 3D volumetric richness
+          const depthDim = clamp((rz + 220) / 360, 0.36, 1.08);
+          p.alpha = clamp(alpha * depthDim, 0, 1);
+        }
+
+        // Painter's algorithm sort (back-to-front by zCam)
+        drawOrder.sort((a, b) => particles[a].zCam - particles[b].zCam);
+      }
+
+      function render() {
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        // Center-fit logical 540x960 coordinate system into exact stage dimensions
+        const offsetX = (width - REF_W * scaleFactor) * 0.5;
+        const offsetY = (height - REF_H * scaleFactor) * 0.5;
+
+        // Deep velvet night gradient backdrop
+        const bgGrad = ctx.createRadialGradient(
+          width * 0.5,
+          height * 0.42,
+          0,
+          width * 0.5,
+          height * 0.46,
+          height * 0.72
+        );
+        bgGrad.addColorStop(0, '#1c040d');
+        bgGrad.addColorStop(0.42, '#0e0207');
+        bgGrad.addColorStop(1, '#040103');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.translate(offsetX, offsetY);
+        ctx.scale(scaleFactor, scaleFactor);
+
+        // 1. Background floating dust motes
+        for (let i = 0; i < bgMotes.length; i++) {
+          const m = bgMotes[i];
+          const twinkle = 0.55 + 0.45 * Math.sin(totalTime * 1.9 + m.phase);
+          ctx.fillStyle = m.warm
+            ? `rgba(255, 162, 192, ${(m.alpha * twinkle).toFixed(3)})`
+            : `rgba(255, 218, 196, ${(m.alpha * twinkle * 0.85).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r, 0, TAU);
+          ctx.fill();
+        }
+
+        // 2. Radiant rose core aura (deepens and blooms warmly behind the rose)
+        if (globalGlow > 0.01) {
+          const auraR = lerp(155, 275, bloomProgress);
+          const auraY = REF_H * 0.395;
+          const aura = ctx.createRadialGradient(REF_W * 0.5, auraY, 8, REF_W * 0.5, auraY, auraR);
+          aura.addColorStop(0, `rgba(255, 62, 118, ${(0.28 * globalGlow).toFixed(3)})`);
+          aura.addColorStop(0.35, `rgba(196, 16, 68, ${(0.16 * globalGlow).toFixed(3)})`);
+          aura.addColorStop(0.7, `rgba(110, 8, 38, ${(0.06 * globalGlow).toFixed(3)})`);
+          aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(REF_W * 0.5, auraY, auraR, 0, TAU);
+          ctx.fill();
+        }
+
+        // 3. Soft swirling vortex light trails during swirl phase
+        if (phase === 'swirl') {
+          const tNorm = clamp(phaseTime / SWIRL_DURATION, 0, 1);
+          const trailAlpha = Math.sin(tNorm * Math.PI) * 0.24;
+          if (trailAlpha > 0.005) {
+            ctx.save();
+            ctx.translate(REF_W * 0.5, REF_H * 0.435);
+            ctx.globalCompositeOperation = 'lighter';
+            for (let ring = 0; ring < 3; ring++) {
+              const r = lerp(215 - ring * 45, 38 + ring * 12, easeInOutCubic(tNorm));
+              ctx.strokeStyle = ring === 0
+                ? `rgba(255, 110, 155, ${(trailAlpha * 0.7).toFixed(3)})`
+                : `rgba(255, 185, 208, ${(trailAlpha * 0.45).toFixed(3)})`;
+              ctx.lineWidth = 1.4 - ring * 0.3;
+              ctx.beginPath();
+              const startA = totalTime * (2.6 + ring * 0.9) + ring * 2.1;
+              ctx.ellipse(0, 0, r, r * 0.56, ring * 0.25, startA, startA + Math.PI * 1.15);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+        }
+
+        // 4. Shockwave light rings
+        for (let i = 0; i < shockwaves.length; i++) {
+          const sw = shockwaves[i];
+          const p = sw.life / sw.maxLife;
+          const r = lerp(14, sw.maxR, easeOutCubic(p));
+          const a = (1 - p) * (1 - p);
+          ctx.save();
+          ctx.strokeStyle = sw.color;
+          ctx.globalAlpha = a;
+          ctx.lineWidth = lerp(2.6, 0.5, p);
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, r, 0, TAU);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 5. Render all ~2,850 "love me" word sprites (back-to-front)
+        if (phase !== 'idle' && wordSprites.length > 0) {
+          for (let i = 0; i < drawOrder.length; i++) {
+            const p = particles[drawOrder[i]];
+            if (p.alpha <= 0.015) continue;
+
+            const sprite = wordSprites[p.spriteIdx];
+            const dw = sprite.width * p.projScale;
+            const dh = sprite.height * p.projScale;
+
+            ctx.save();
+            ctx.globalAlpha = p.alpha;
+            ctx.translate(p.sx, p.sy);
+            if (p.rot !== 0) ctx.rotate(p.rot);
+            ctx.drawImage(sprite, -dw * 0.5, -dh * 0.5, dw, dh);
+            ctx.restore();
+          }
+        }
+
+        // 6. Luminous rose-heart glow & floating pollen sparkles
+        if (phase === 'bloom' || phase === 'full') {
+          const heartAlpha = smoothstep(0.18, 0.95, bloomProgress) * 0.34;
+          if (heartAlpha > 0.005) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const hx = REF_W * 0.5;
+            const hy = REF_H * 0.382;
+            const hg = ctx.createRadialGradient(hx, hy, 2, hx, hy, 95);
+            hg.addColorStop(0, `rgba(255, 200, 218, ${heartAlpha.toFixed(3)})`);
+            hg.addColorStop(0.4, `rgba(255, 76, 128, ${(heartAlpha * 0.55).toFixed(3)})`);
+            hg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = hg;
+            ctx.beginPath();
+            ctx.arc(hx, hy, 95, 0, TAU);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        if (sparkles.length > 0) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (let i = 0; i < sparkles.length; i++) {
+            const sp = sparkles[i];
+            const t = sp.life / sp.maxLife;
+            const a = Math.sin(t * Math.PI);
+            ctx.globalAlpha = a * 0.85;
+            ctx.fillStyle = sp.hue;
+            ctx.beginPath();
+            ctx.arc(sp.x, sp.y, sp.size * (1 - t * 0.4), 0, TAU);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Subtle cinematic vignette on the 9:16 frame
+        const vig = ctx.createRadialGradient(REF_W * 0.5, REF_H * 0.45, REF_W * 0.36, REF_W * 0.5, REF_H * 0.5, REF_H * 0.65);
+        vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        vig.addColorStop(1, 'rgba(4, 1, 3, 0.52)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, REF_W, REF_H);
+
+        ctx.restore();
+      }
+
+      // ============================================================
+      // 7. Interaction Handlers
+      // ============================================================
+      function triggerRoseSequence() {
+        if (phase !== 'idle') return;
+        introOverlay.classList.add('hidden');
+        bloomFooter.classList.remove('visible');
+
+        phase = 'swirl';
+        phaseTime = 0;
+        bloomProgress = 0;
+
+        // Luminous burst from the "love me" center
+        spawnShockwave(REF_W * 0.5, REF_H * 0.5, 280, 'rgba(255, 132, 174, 0.65)');
+        spawnShockwave(REF_W * 0.5, REF_H * 0.5, 195, 'rgba(255, 214, 228, 0.45)');
+        spawnBloomSparkles(38, REF_W * 0.5, REF_H * 0.5, 90);
+      }
+
+      function resetExperience() {
+        phase = 'idle';
+        phaseTime = 0;
+        bloomElapsed = 0;
+        bloomProgress = 0;
+        sparkles.length = 0;
+        shockwaves.length = 0;
+        bloomFooter.classList.remove('visible');
+        introOverlay.classList.remove('hidden');
+      }
+
+      loveBtn.addEventListener('click', triggerRoseSequence);
+      replayBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        resetExperience();
+      });
+
+      // Gentle 3D tilt parallax on mouse / touch move + tap sparkle when bloomed
+      function handlePointerMove(clientX, clientY) {
+        const rect = stage.getBoundingClientRect();
+        const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = ((clientY - rect.top) / rect.height) * 2 - 1;
+        targetTiltX = clamp(nx, -1, 1);
+        targetTiltY = clamp(ny, -1, 1);
+      }
+
+      stage.addEventListener('pointermove', (e) => {
+        handlePointerMove(e.clientX, e.clientY);
+      });
+
+      stage.addEventListener('pointerleave', () => {
+        targetTiltX = 0;
+        targetTiltY = 0;
+      });
+
+      stage.addEventListener('pointerdown', (e) => {
+        if (phase === 'full' || phase === 'bloom') {
+          const rect = stage.getBoundingClientRect();
+          const lx = ((e.clientX - rect.left) / rect.width) * REF_W;
+          const ly = ((e.clientY - rect.top) / rect.height) * REF_H;
+          spawnBloomSparkles(16, lx, ly, 36);
+          spawnShockwave(lx, ly, 90, 'rgba(255, 164, 196, 0.35)');
+        }
+      });
+
+      window.addEventListener('resize', resize);
+
+      // ============================================================
+      // 8. Bootstrap & Animation Loop
+      // ============================================================
+      let lastTs = performance.now();
+      function loop(now) {
+        const dt = Math.min((now - lastTs) / 1000, 0.05);
+        lastTs = now;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      async function init() {
+        resize();
+        initBgMotes();
+        createRoseParticles();
+        buildWordSprites();
+
+        // Rebuild crisp sprites once Google Fonts finishes loading
+        if (document.fonts && document.fonts.ready) {
+          try {
+            await Promise.race([
+              document.fonts.ready,
+              new Promise((resolve) => setTimeout(resolve, 1800))
+            ]);
+            buildWordSprites();
+          } catch (_) {
+            // Fallback font already built
+          }
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      init();
+    })();
+  </script>
 </body>
 </html>
